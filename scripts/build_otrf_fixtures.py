@@ -81,12 +81,12 @@ def main(download_dir: str) -> int:
         zip_path = src / Path(rel).name
         actual = hashlib.sha256(zip_path.read_bytes()).hexdigest()
         if actual != expected:
-            print(f"{zip_path}: sha256 mismatch ({actual})", file=sys.stderr)  # noqa: T201
+            print(f"{zip_path}: sha256 mismatch ({actual})", file=sys.stderr)
             return 1
         with zipfile.ZipFile(zip_path) as zf:
             members = [m for m in zf.namelist() if m.endswith(".json")]
             if len(members) != 1:
-                print(f"{zip_path}: expected one .json member, got {members}", file=sys.stderr)  # noqa: T201
+                print(f"{zip_path}: expected one .json member, got {members}", file=sys.stderr)
                 return 1
             data = zf.read(members[0])
         lines = data.split(b"\n")
@@ -98,7 +98,7 @@ def main(download_dir: str) -> int:
             "selection": selection, "source_lines": len(lines), "fixture_lines": len(chosen),
             "fixture_sha256": hashlib.sha256(out_file.read_bytes()).hexdigest(),
         }  # fmt: skip
-        print(f"{out_file.name}: {len(chosen)}/{len(lines)} lines")  # noqa: T201
+        print(f"{out_file.name}: {len(chosen)}/{len(lines)} lines")
     (OUT / "MANIFEST.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     return 0
 

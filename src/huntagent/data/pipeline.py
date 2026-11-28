@@ -48,17 +48,30 @@ class NormalizationResult:
     def duplicate_count(self) -> int:
         return sum(len(v) for v in self.duplicates.values())
 
-    @property
-    def parse_rate(self) -> float:
-        """Share of non-blank input lines parsed into events (incl. recognized exact duplicates)."""
-        total = self.read.lines - self.read.blank
-        return 1.0 if total == 0 else (len(self.events) + self.duplicate_count) / total
+    # Two different metrics — never report one without the other:
+    #   parse_rate        = the record was read and accounted for (event or recognized duplicate);
+    #   ocsf_mapping_rate = the event was normalized into an OCSF class (what hunting can query).
 
     @property
-    def mapping_rate(self) -> float:
-        return 0.0 if not self.events else (
-            sum(1 for e in self.events if e.mapping is MappingStatus.MAPPED) / len(self.events)
-        )  # fmt: skip
+    def records(self) -> int:
+        """Non-blank input records."""
+        return self.read.lines - self.read.blank
+
+    @property
+    def parse_rate(self) -> float:
+        """(unique events + recognized exact duplicates) / non-blank input records."""
+        return (
+            1.0 if self.records == 0 else (len(self.events) + self.duplicate_count) / self.records
+        )
+
+    @property
+    def ocsf_mapped(self) -> int:
+        return sum(1 for e in self.events if e.mapping is MappingStatus.MAPPED)
+
+    @property
+    def ocsf_mapping_rate(self) -> float:
+        """OCSF-mapped unique events / unique events (duplicates counted once)."""
+        return 0.0 if not self.events else self.ocsf_mapped / len(self.events)
 
 
 def _quarantine(raw: RawRecord, reason: QuarantineReason, detail: str) -> QuarantineRecord:

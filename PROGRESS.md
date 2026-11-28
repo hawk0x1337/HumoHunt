@@ -173,5 +173,8 @@ in `.env` and failed every run — fixed (`grep -E '^[^#]*CHANGE_ME'`).
 - Pending: SIEM for the vertical slice (Elastic or Splunk) — owner decides later; Phase 1 does not
   depend on it (data goes to ClickHouse).
 - Pending (needed before Phase 1.5): reference hardware / cluster for `make bench`.
-- Note for planning: §11 "slice done" needs items scheduled in phases 6.5 (ExCyTIn-Bench) and 7
-  (SIEM connector), so the slice spans phases rather than ending at one phase.
+- 2026-11-28: **ExCyTIn-Bench moved out of the vertical-slice criteria (§11)** into a separate
+  track "public reasoning benchmarks" after Phase 3 (it tests the agent's reasoning layer on
+  Sentinel-style tables, not the Windows/Sysmon pipeline). SPEC.md edited with the owner's mark.
+- Note for planning: §11 "slice done" still needs the SIEM connector scheduled in Phase 7, so the
+  slice spans phases rather than ending at one phase.

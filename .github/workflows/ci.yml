@@ -1,5 +1,9 @@
 name: ci
 
+# NOTE: the remote CI is not connected yet (no GitHub remote). `make ci` (scripts/ci.sh) runs the
+# same steps locally, in the same order, through the same make targets. Keep them in sync:
+# tests/unit/test_deploy_config.py::test_local_ci_runs_the_same_steps_as_the_workflow checks it.
+
 on:
   push:
     branches: [main]
@@ -14,33 +18,37 @@ concurrency:
 
 jobs:
   test:
-    name: lint, types, unit tests
+    name: lint, types, unit, adversarial, pins, eval
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86  # v5.4.2
         with:
           version: "0.12.7"  # same uv as the Dockerfile and uv.lock author
           python-version: "3.12"
       - run: uv sync --frozen
-      - run: make test
+      - run: make lint
+      - run: make typecheck
+      - run: make unit
+      - run: make adversarial
+      - run: make check-pins
+      - run: make eval
 
   supply-chain:
     name: dependency audit + SBOM (T10)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86  # v5.4.2
         with:
           version: "0.12.7"  # same uv as the Dockerfile and uv.lock author
           python-version: "3.12"
-      - name: Lockfile matches pyproject
-        run: uv lock --check
+      - run: uv lock --check
       - run: make audit
       - run: make sbom
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:
           name: sbom
           path: sbom.cdx.json
@@ -51,8 +59,8 @@ jobs:
     timeout-minutes: 25
     needs: test
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86  # v5.4.2
         with:
           version: "0.12.7"  # same uv as the Dockerfile and uv.lock author
           python-version: "3.12"
@@ -61,10 +69,10 @@ jobs:
           python3 scripts/gen_env.py --github-mask
           ! grep -E '^[^#]*CHANGE_ME' .env
       - run: uv sync --frozen
-      - run: docker compose up -d --build --wait
+      - run: docker compose -p huntagent-ci up -d --build --wait --wait-timeout 420
       - run: make test-integration
       - name: Logs on failure
         if: failure()
-        run: docker compose logs --no-color
+        run: docker compose -p huntagent-ci logs --no-color --tail 50
       - if: always()
-        run: docker compose down -v
+        run: docker compose -p huntagent-ci down -v

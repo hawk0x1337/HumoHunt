@@ -15,3 +15,4 @@ data/datasets/
 .requirements.lock.txt
 sbom.cdx.json
 eval/holdout/data/
+ci-logs/

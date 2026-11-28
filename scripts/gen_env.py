@@ -18,29 +18,29 @@ ROOT = Path(__file__).resolve().parent.parent
 PLACEHOLDER = "CHANGE_ME"
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--github-mask", action="store_true")
     args = parser.parse_args(argv)
 
-    target = ROOT / ".env"
+    target = root / ".env"
     if target.exists() and not args.force:
-        print(".env already exists; use --force to overwrite", file=sys.stderr)  # noqa: T201
+        print(".env already exists; use --force to overwrite", file=sys.stderr)
         return 1
 
     lines = []
-    for template_line in (ROOT / ".env.example").read_text(encoding="utf-8").splitlines():
+    for template_line in (root / ".env.example").read_text(encoding="utf-8").splitlines():
         key, sep, value = template_line.partition("=")
         if sep and not template_line.lstrip().startswith("#") and PLACEHOLDER in value:
             fresh = secrets.token_urlsafe(48)  # independent value per variable
             if args.github_mask:
-                print(f"::add-mask::{fresh}")  # noqa: T201
+                print(f"::add-mask::{fresh}")
             lines.append(f"{key}={fresh}")
         else:
             lines.append(template_line)
     target.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"wrote {target}")  # noqa: T201
+    print(f"wrote {target}")
     return 0
 
 

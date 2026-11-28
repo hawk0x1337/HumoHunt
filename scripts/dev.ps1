@@ -1,8 +1,8 @@
 <#
 .SYNOPSIS
   Windows equivalent of the Makefile.  Usage:  .\scripts\dev.ps1 <target>
-  Targets: sync, lint, format, typecheck, unit, adversarial, test, audit, sbom,
-           test-integration, up, down, logs, clean
+  Targets: sync, lint, format, typecheck, unit, adversarial, test, check-pins, check-updates,
+           fetch-data, eval, audit, sbom, test-integration, ci, hooks, up, down, logs, clean
 
 .NOTES
   Docker targets and integration tests need the Docker engine. If `docker` is not available on
@@ -43,9 +43,18 @@ switch ($Target) {
     "sync"      { Invoke-Step uv @("sync", "--frozen") }
     "lint"      { Invoke-Step uv @("run", "ruff", "check", "."); Invoke-Step uv @("run", "ruff", "format", "--check", ".") }
     "format"    { Invoke-Step uv @("run", "ruff", "format", "."); Invoke-Step uv @("run", "ruff", "check", "--fix", ".") }
-    "typecheck" { Invoke-Step uv @("run", "mypy", "src", "tests") }
-    "unit"      { Invoke-Step uv @("run", "pytest", "-m", "not integration") }
+    "typecheck" { Invoke-Step uv @("run", "mypy", "src", "tests", "scripts") }
+    "unit"      { Invoke-Step uv @("run", "pytest", "tests/unit") }
     "adversarial" { Invoke-Step uv @("run", "pytest", "tests/adversarial") }
+    "check-pins" { Invoke-Step uv @("run", "python", "scripts/images.py", "check") }
+    "check-updates" { Invoke-Step uv @("run", "python", "scripts/images.py", "updates") }
+    "fetch-data" { Invoke-Step uv @("run", "python", "scripts/fetch_otrf.py") }
+    "eval" {
+        Invoke-Step uv @("run", "python", "scripts/fetch_otrf.py")
+        Invoke-Step uv @("run", "python", "scripts/normalization_report.py", "data/datasets/otrf")
+    }
+    "ci"        { Invoke-InWsl "ci" }      # local CI needs docker + git: always runs in WSL
+    "hooks"     { Invoke-InWsl "hooks" }
     "audit" {
         Invoke-Step uv @("export", "--frozen", "--no-dev", "--no-emit-project", "--format", "requirements-txt", "-o", ".requirements.lock.txt")
         Invoke-Step uv @("tool", "run", "pip-audit==2.10.1", "-r", ".requirements.lock.txt", "--require-hashes", "--disable-pip", "--strict")
@@ -54,7 +63,7 @@ switch ($Target) {
         Invoke-Step uv @("export", "--frozen", "--no-dev", "--no-emit-project", "--format", "requirements-txt", "-o", ".requirements.lock.txt")
         Invoke-Step uv @("tool", "run", "--from", "cyclonedx-bom==9.0.0", "cyclonedx-py", "requirements", ".requirements.lock.txt", "--output-format", "JSON", "-o", "sbom.cdx.json")
     }
-    "test"      { & $PSCommandPath lint; & $PSCommandPath typecheck; & $PSCommandPath unit }
+    "test"      { & $PSCommandPath lint; & $PSCommandPath typecheck; & $PSCommandPath unit; & $PSCommandPath adversarial }
     "test-integration" {
         if (Test-WindowsDocker) {
             $env:HUNTAGENT_RUN_INTEGRATION = "1"

@@ -10,7 +10,7 @@ x-hardening: &hardening
 services:
   clickhouse:
     <<: *hardening
-    image: clickhouse/clickhouse-server:24.8
+    image: clickhouse/clickhouse-server@sha256:1ffa82edee000a42c09313bd9f1293d94c570aee74babc1b3ca9983a35fa597b  # tag: 24.8
     environment:
       CLICKHOUSE_DB: ${HUNTAGENT_CLICKHOUSE__DATABASE:-huntagent}
       CLICKHOUSE_USER: ${HUNTAGENT_CLICKHOUSE__USER:-huntagent}
@@ -32,7 +32,7 @@ services:
 
   neo4j:
     <<: *hardening
-    image: neo4j:5.26-community
+    image: neo4j@sha256:c5fd91e41d44858ea678813fd53f8e60602e771a7656c502385247ffbcb0aec0  # tag: 5.26-community
     environment:
       # Community edition: the initial admin user name is fixed to "neo4j".
       NEO4J_AUTH: neo4j/${HUNTAGENT_NEO4J__PASSWORD:?set HUNTAGENT_NEO4J__PASSWORD in .env}
@@ -54,7 +54,7 @@ services:
 
   postgres:
     <<: *hardening
-    image: postgres:16-alpine
+    image: postgres@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d  # tag: 16-alpine
     environment:
       POSTGRES_DB: ${HUNTAGENT_POSTGRES__DATABASE:-huntagent}
       POSTGRES_USER: ${HUNTAGENT_POSTGRES__USER:-huntagent}
@@ -72,7 +72,7 @@ services:
 
   otel-collector:
     <<: *hardening
-    image: otel/opentelemetry-collector-contrib:0.111.0
+    image: otel/opentelemetry-collector-contrib@sha256:a2a52e43c1a80aa94120ad78c2db68780eb90e6d11c8db5b3ce2f6a0cc6b5029  # tag: 0.111.0
     command: ["--config=/etc/otelcol/config.yaml"]
     volumes:
       - ./deploy/otel-collector.yaml:/etc/otelcol/config.yaml:ro
@@ -86,7 +86,8 @@ services:
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
-    env_file: .env
+    # Local CI points this at a throwaway env file so it never reads or touches the developer's .env.
+    env_file: ${HUNTAGENT_ENV_FILE:-.env}
     environment:
       HUNTAGENT_NEO4J__USER: neo4j
       HUNTAGENT_CLICKHOUSE__HOST: clickhouse
