@@ -4,17 +4,88 @@ Status log per SPEC §9/§10. Newest entry first. Every claim here is backed by 
 
 ---
 
-## Phase 0 — Foundation — 2026-11-28 — **submitted, NOT accepted**
+## Phase 1 — Data & Log Intelligence — in progress
 
-**Blocker for acceptance:** SPEC §9 requires `docker compose up` to work. Docker is not installed on
-the development machine, so compose, the Dockerfile and the integration tests have **never been
-executed**. Phase 0 cannot be accepted until the owner (or CI) runs:
+Owner delegated step approvals on 2026-11-28 ("сделай все сам"); phase acceptance stays with the
+owner. Scope per SPEC §9 with the owner's §11 decision (auditd after the vertical slice).
 
+| Increment | Content | Status |
+|---|---|---|
+| **1A** | OCSF 1.10.0 normalization of Windows Sysmon + Security (NDJSON collectors), evidence IDs, per-host time resolution and clock-skew detection, exact-duplicate dedup, quarantine, T12/T13 for this path | **done** (below) |
+| 1B | Data Firewall (envelope, limits, injection markers as signal), deobfuscation (Base64/-EncodedCommand/char codes/gzip/XOR, recursive, bounded), RE2 | next |
+| 1C | Fuzzy dedup across collectors, gap accounting | planned |
+| 1D | Zeek (conn/dns/ssl/http) on real samples | planned |
+| 1E | ClickHouse schema + loader, read-only users (closes X5), Neo4j entity writer, time-bounded Entity Resolution (T14) | planned |
+| 1F | Format detection (CEF/LEEF/syslog/CSV/kv/multiline/EVTX), template mining, parser validation; LLM parser proposals wired in Phase 3 | planned |
+
+Acceptance (SPEC §9): ≥ 99 % parsing on a reference dirty-log set; T12–T14 + parser fuzzing pass;
+entity resolution measured. Not yet claimed.
+
+### 1A — 2026-11-28 — done
+
+Evidence-first approach: real OTRF Security-Datasets (MIT) were downloaded and inspected **before**
+writing parsers; OCSF 1.10.0 class/object definitions were fetched from schema.ocsf.io and vendored
+unmodified (`src/huntagent/data/ocsf/schema_1_10_0/`), and every emitted event is validated
+against them.
+
+Real-data findings that shaped the code (each has a test):
+- three collector schemas; `EventID` int vs string; `"-"`, `<unknown process>`, all-zero GUIDs;
+- same PID as hex (`NewProcessId=0x1a74`, Security) and decimal (`ProcessId=6772`, Sysmon);
+- zone-less `TimeCreated` 16 h off and `EventTime` 4 h off — offsets now estimated per host
+  (MAD 5 ms / ~0.2 s) and applied; `schtask_create` host clocks −5 h vs collector — reported as
+  skew findings (ADR-0014);
+- **exact duplicate records** (8/118 and 9/184 lines) — deduplicated by content-addressed
+  evidence ID, duplicates recorded with line numbers;
+- OCSF facts verified, not assumed: `logon_type_id` 1 = System (Windows uses 0), network/DNS/auth
+  classes need the `host` profile for `device`/`actor`, class 1008 is spelled `event_log_actvity`.
+
+Results on the 4 full datasets (3,687 records; fixtures are a byte-exact subset):
 ```
-python scripts/gen_env.py
-.\scripts\dev.ps1 up                 # make up
-.\scripts\dev.ps1 test-integration   # make test-integration
+cmd_lsass_memory_dumpert_syscalls     lines=118  quarantined=0 parse_rate=1.0000
+covenant_sharpwmi_create_dcerpc_wmi   lines=2343 quarantined=0 parse_rate=1.0000
+psh_lsass_memory_dump_comsvcs         lines=184  quarantined=0 parse_rate=1.0000
+schtask_create                        lines=1042 quarantined=0 parse_rate=1.0000
 ```
+OCSF mapping rate 30–44 %: unmapped types (Sysmon 7/12/13, Security 4656/4658/5156/…) are kept
+as `unmapped_event_type` with raw hash and counted — not lost; mapping them is follow-up work.
+
+`scripts\dev.ps1 test`: `All checks passed!`, `Success: no issues found in 31 source files`,
+`126 passed, 2 deselected`.
+
+---
+
+## Phase 0 — Foundation — 2026-11-28 — **all acceptance checks pass; awaiting owner confirmation**
+
+### Acceptance evidence (SPEC §9: `docker compose up` and `make test` work)
+
+Environment: Docker Engine 29.1.3 + Compose 2.40.3 installed inside WSL2 (Ubuntu 26.04) from
+Ubuntu's repositories; `scripts/dev.ps1` delegates Docker targets and integration tests to WSL when
+Docker is not on Windows (compose ports bind to 127.0.0.1 inside WSL and are not forwarded to
+Windows — intentionally not changed to 0.0.0.0).
+
+`docker compose up -d --build --wait` (first run, no changes needed):
+```
+ Container huntagent-postgres-1  Healthy
+ Container huntagent-clickhouse-1  Healthy
+ Container huntagent-neo4j-1  Healthy
+ Container huntagent-api-1  Healthy
+== up exit code: 0 ==
+SERVICE          STATE     HEALTH
+api              running   healthy
+clickhouse       running   healthy
+neo4j            running   healthy
+otel-collector   running
+postgres         running   healthy
+```
+`make test-integration` (Linux, against the live stack):
+```
+tests/integration/test_storage_smoke.py ..                               [100%]
+================= 2 passed, 50 deselected, 1 warning in 7.82s ==================
+GET /ready -> {"status":"ready","checks":[{"name":"clickhouse","ok":true},{"name":"neo4j","ok":true},{"name":"postgres","ok":true}]} HTTP 200
+```
+`make test` on Linux: ruff `All checks passed!`, mypy `Success: no issues found in 18 source files`,
+`50 passed, 2 deselected`; `make audit`: `No known vulnerabilities found`.
+Git repository initialised; first commit `9f98673` (secret guard: no `.env`/keys staged).
 
 ### Done
 - Repository skeleton (`src/huntagent/` per SPEC §7 names), `SPEC.md` (owner's text, verbatim),
@@ -82,7 +153,8 @@ Additionally found by me while verifying: the CI placeholder check would have ma
 in `.env` and failed every run — fixed (`grep -E '^[^#]*CHANGE_ME'`).
 
 ### Known limitations / open items
-1. **Compose, Dockerfile, CI never executed** (no Docker/Git on dev machine). Expect first-run fixes.
+1. Compose and Dockerfile verified locally (WSL). **GitHub Actions CI has not run yet** — the repo
+   has no remote; it will run on the first push.
 2. Images pinned by tag, GitHub Actions by major version — not digests/SHAs (T10 partial).
 3. Store accounts are admin accounts until Phase 1 creates read-only users (X5).
 4. Secrets are plain env vars, visible via `docker inspect` (X6, Vault in Phase 7).

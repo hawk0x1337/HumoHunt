@@ -1,0 +1,43 @@
+{
+  "source": "https://github.com/OTRF/Security-Datasets",
+  "license": "MIT",
+  "subset_rule": "KEEP_ALWAYS event types + every 8th line",
+  "files": {
+    "cmd_lsass_memory_dumpert_syscalls.ndjson": {
+      "url": "https://github.com/OTRF/Security-Datasets/raw/master/datasets/atomic/windows/credential_access/host/cmd_lsass_memory_dumpert_syscalls.zip",
+      "zip_sha256": "a28dbf708685a80edfb0b3d2a00c9bf196dd394fc1d61a933878841f4872a7ed",
+      "member": "cmd_lsass_memory_dumpert_syscalls_2020-10-1822561997.json",
+      "selection": "all",
+      "source_lines": 119,
+      "fixture_lines": 119,
+      "fixture_sha256": "7657d2456f111a129038376c68d97e1e37e44459e370140745cfe2007916428f"
+    },
+    "psh_lsass_memory_dump_comsvcs.ndjson": {
+      "url": "https://github.com/OTRF/Security-Datasets/raw/master/datasets/atomic/windows/credential_access/host/psh_lsass_memory_dump_comsvcs.zip",
+      "zip_sha256": "0af9e920220d746432f0972be83ad057629695540aecd68c15869d190786e1ae",
+      "member": "psh_lsass_memory_dump_comsvcs_2020-10-18T19500924.json",
+      "selection": "all",
+      "source_lines": 185,
+      "fixture_lines": 185,
+      "fixture_sha256": "264d9048698e79bb7dbca12a770edd9ed947ea8a518965af747ed64e57f176e5"
+    },
+    "covenant_sharpwmi_create_dcerpc_wmi.ndjson": {
+      "url": "https://github.com/OTRF/Security-Datasets/raw/master/datasets/atomic/windows/lateral_movement/host/covenant_sharpwmi_create_dcerpc_wmi.zip",
+      "zip_sha256": "6ff5d99660a2ce3691d198e63398ea50d8112472c469c756eeb82b83440ce626",
+      "member": "covenant_sharpwmi_create_dcerpc_wmi_2020-08-06035621.json",
+      "selection": "subset",
+      "source_lines": 2344,
+      "fixture_lines": 380,
+      "fixture_sha256": "d02d532a25a86a4cab257587fbd11f5aed64bc22068fe1e849a6afd62d6ea0ef"
+    },
+    "schtask_create.ndjson": {
+      "url": "https://github.com/OTRF/Security-Datasets/raw/master/datasets/atomic/windows/lateral_movement/host/schtask_create.zip",
+      "zip_sha256": "74394c64b660d5b229936d00ea8b3ceb900126cd9e261f58fa2be766579ec5de",
+      "member": "schtask_create_2020-12-1907003032.json",
+      "selection": "subset",
+      "source_lines": 1043,
+      "fixture_lines": 181,
+      "fixture_sha256": "7c23d377570c25d50b47dccfd07986daa4df632b7d84dd053ec982933b0ac1aa"
+    }
+  }
+}

@@ -31,9 +31,14 @@ make audit && make sbom           # dependency vulnerability scan + CycloneDX SB
 Windows without make:
 
 ```powershell
-.\scripts\dev.ps1 test
-.\scripts\dev.ps1 test-integration
+.\scripts\dev.ps1 test               # runs natively on Windows
+.\scripts\dev.ps1 up                 # Docker targets: native Docker if present, otherwise WSL
+.\scripts\dev.ps1 test-integration   # runs inside WSL when Docker lives there
 ```
+
+Docker in WSL (no Docker Desktop): install `docker.io docker-compose-v2` in the WSL distribution,
+add your user to the `docker` group, and install uv for that user. `dev.ps1` uses the distribution
+named in `HUNTAGENT_WSL_DISTRO` (default `Ubuntu`) and a separate virtualenv `~/.venvs/huntagent`.
 
 ## Layout
 
