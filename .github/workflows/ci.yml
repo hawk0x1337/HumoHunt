@@ -1,0 +1,70 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: lint, types, unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.12.7"  # same uv as the Dockerfile and uv.lock author
+          python-version: "3.12"
+      - run: uv sync --frozen
+      - run: make test
+
+  supply-chain:
+    name: dependency audit + SBOM (T10)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.12.7"  # same uv as the Dockerfile and uv.lock author
+          python-version: "3.12"
+      - name: Lockfile matches pyproject
+        run: uv lock --check
+      - run: make audit
+      - run: make sbom
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom.cdx.json
+
+  integration:
+    name: compose stack + integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.12.7"  # same uv as the Dockerfile and uv.lock author
+          python-version: "3.12"
+      - name: Generate throwaway .env (independent masked secret per variable)
+        run: |
+          python3 scripts/gen_env.py --github-mask
+          ! grep -E '^[^#]*CHANGE_ME' .env
+      - run: uv sync --frozen
+      - run: docker compose up -d --build --wait
+      - run: make test-integration
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - if: always()
+        run: docker compose down -v
