@@ -1,6 +1,9 @@
 # HumoHunt — Autonomous Threat Hunting Engine
 
-[![CI](https://github.com/hawk0x1337/HumoHunt/actions/workflows/ci.yml/badge.svg)](https://github.com/hawk0x1337/HumoHunt/actions/workflows/ci.yml)
+![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)
+![OCSF 1.10.0](https://img.shields.io/badge/OCSF-1.10.0-0A66C2.svg)
+![Phase 17.4](https://img.shields.io/badge/phase-17.4%20pre--release-orange.svg)
+![Security Policy](https://img.shields.io/badge/security-threat--modeled-green.svg)
 
 Developed by Humo Security, **HumoHunt** is an autonomous, evidence-driven threat hunting engine built around a closed analytical loop:
 
