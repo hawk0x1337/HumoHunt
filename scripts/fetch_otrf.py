@@ -25,7 +25,7 @@ MAX_ZIP_BYTES = 50 * 1024 * 1024
 def _download(url: str, target: Path) -> None:
     if not url.startswith("https://"):
         raise ValueError(f"refusing non-https URL: {url}")
-    request = urllib.request.Request(url, headers={"User-Agent": "huntagent-fetch"})  # noqa: S310 - https enforced above
+    request = urllib.request.Request(url, headers={"User-Agent": "humohunt-fetch"})  # noqa: S310 - https enforced above
     with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 - https enforced above
         data = response.read(MAX_ZIP_BYTES + 1)
     if len(data) > MAX_ZIP_BYTES:

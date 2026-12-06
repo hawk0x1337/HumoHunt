@@ -1,4 +1,4 @@
-# HuntAgent API image: dependencies resolved from uv.lock, non-root, no build tools at runtime.
+# HumoHunt API image: dependencies resolved from uv.lock, non-root, no build tools at runtime.
 
 # tag: python:3.12-slim-bookworm
 FROM python@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 AS builder
@@ -23,9 +23,9 @@ RUN groupadd --system --gid 10001 hunt \
  && useradd --system --uid 10001 --gid hunt --no-create-home --shell /usr/sbin/nologin hunt
 # Code stays root-owned: the runtime user cannot modify the application even without a read-only FS.
 COPY --from=builder /app/.venv /app/.venv
-# Fail-closed default; local compose overrides it via .env (HUNTAGENT_ENV=development).
+# Fail-closed default; local compose overrides it via .env (HUMOHUNT_ENV=development).
 ENV PATH="/app/.venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
-    HUNTAGENT_ENV=production
+    HUMOHUNT_ENV=production
 USER hunt
 EXPOSE 8000
-CMD ["huntagent-api", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["humohunt", "--host", "0.0.0.0", "--port", "8000"]

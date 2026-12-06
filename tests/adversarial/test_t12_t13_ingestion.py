@@ -14,11 +14,11 @@ from typing import Any
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from huntagent.data.model import QuarantineReason, QuarantineRecord
-from huntagent.data.ndjson import ParsedLine, ReadStats, iter_ndjson
-from huntagent.data.ocsf import validate_event
-from huntagent.data.pipeline import normalize_windows_ndjson
-from huntagent.data.windows.mapping import MappingError, map_record
+from humohunt.data.model import QuarantineReason, QuarantineRecord
+from humohunt.data.ndjson import ParsedLine, ReadStats, iter_ndjson
+from humohunt.data.ocsf import validate_event
+from humohunt.data.pipeline import normalize_windows_ndjson
+from humohunt.data.windows.mapping import MappingError, map_record
 
 SYSMON_1 = {
     "EventID": 1, "Channel": "Microsoft-Windows-Sysmon/Operational", "Hostname": "H1",

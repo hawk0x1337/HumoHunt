@@ -10,7 +10,7 @@ New data sources (Splunk, Sentinel, Elastic, EDR APIs) must be added without cha
   query languages, limits) and read-only operations only (`search`, `get_entity`, `health`).
 - Each tool exposed to agents is described by a JSON Schema (name, description, input, output),
   i.e. the same shape MCP tools use, so the registry can later be served over MCP unchanged.
-- Plugins register via Python entry points (`huntagent.connectors`).
+- Plugins register via Python entry points (`humohunt.connectors`).
 - Every call passes through a wrapper that enforces: read-only, per-connector rate limit,
   timeout, result size cap, audit entry, tracing span, and tenant scoping.
 - External API details (endpoints, auth, pagination) are implemented only against official

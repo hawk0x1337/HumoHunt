@@ -15,9 +15,9 @@ from typing import Any
 
 import pytest
 
-from huntagent.data.model import MappingStatus, NormalizedEvent, TimeBasis
-from huntagent.data.ocsf import validate_event
-from huntagent.data.pipeline import NormalizationResult, normalize_windows_ndjson
+from humohunt.data.model import MappingStatus, NormalizedEvent, TimeBasis
+from humohunt.data.ocsf import validate_event
+from humohunt.data.pipeline import NormalizationResult, normalize_windows_ndjson
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "otrf"
 ALL = sorted(p.stem for p in FIXTURES.glob("*.ndjson"))

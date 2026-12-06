@@ -1,0 +1,7 @@
+﻿# Evidence requirements and visibility
+
+A requirement identifies a qualified observation kind and whether local supporting context is available. An available requirement cites a retained evidence ID. An unavailable observation or field is described using finite flags for missing, unsupported, restricted, expired, incomplete, or unavailable source context. Ambiguous scope yields an explicit degraded input outcome. Additional context in the same authority-bound window can satisfy a requirement without joining an event to an actor or treating it as causal support.
+
+When the graph entity operation and spool lookup are advertised, a missing requirement can include a bounded asset-scoped Hunting Query v1 request. The engine validates each request against the default Query v1 planner budget. Runtime callers must apply their authorized capabilities and budgets again. The hypothesis engine never executes these requests. The optional intelligence verifier only repeats a single evidence lookup against the supplied local intelligence generation for grounding.
+
+Partial graph and independent snapshot coverage remain visible. Missing query responses and expired evidence keep uncertainty open. Privacy removal and redaction yield investigation gaps without exposing the private field values. Reviewed expected baseline context is retained as a contradiction only when it cites support already present in the hypothesis. It adjusts investigative priority without determining an outcome.

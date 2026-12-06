@@ -7,15 +7,15 @@ from concurrent.futures import ThreadPoolExecutor
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
-from huntagent.api.app import create_app
-from huntagent.core.config import (
+from humohunt.api.app import create_app
+from humohunt.core.config import (
     ClickHouseSettings,
     Environment,
     Neo4jSettings,
     PostgresSettings,
     Settings,
 )
-from huntagent.storage.health import (
+from humohunt.storage.health import (
     Probe,
     ProbeResult,
     ReadinessChecker,

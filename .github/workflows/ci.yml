@@ -69,10 +69,10 @@ jobs:
           python3 scripts/gen_env.py --github-mask
           ! grep -E '^[^#]*CHANGE_ME' .env
       - run: uv sync --frozen
-      - run: docker compose -p huntagent-ci up -d --build --wait --wait-timeout 420
+      - run: docker compose -p humohunt-ci up -d --build --wait --wait-timeout 420
       - run: make test-integration
       - name: Logs on failure
         if: failure()
-        run: docker compose -p huntagent-ci logs --no-color --tail 50
+        run: docker compose -p humohunt-ci logs --no-color --tail 50
       - if: always()
-        run: docker compose -p huntagent-ci down -v
+        run: docker compose -p humohunt-ci down -v

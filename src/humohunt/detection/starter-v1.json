@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "rules": [
+    {
+      "id": "script-host-process",
+      "version": 1,
+      "name": "Script Host Process",
+      "description": "Script host execution merits review in the local process context.",
+      "severity": "low",
+      "families": [
+        [
+          "windows.security",
+          4688
+        ]
+      ],
+      "required": [],
+      "expression": [
+        {
+          "field": "process_name",
+          "op": "in",
+          "value": [
+            "wscript.exe",
+            "cscript.exe"
+          ]
+        }
+      ],
+      "attack": [],
+      "provenance": "Humo Security starter content; synthetic validation",
+      "enabled": true
+    },
+    {
+      "id": "powershell-encoded-argument",
+      "version": 1,
+      "name": "Powershell Encoded Argument",
+      "description": "An encoded-command option was observed in a PowerShell invocation.",
+      "severity": "low",
+      "families": [
+        [
+          "windows.sysmon",
+          1
+        ]
+      ],
+      "required": [],
+      "expression": [
+        {
+          "field": "process_name",
+          "op": "in",
+          "value": [
+            "powershell.exe",
+            "pwsh.exe"
+          ]
+        },
+        {
+          "field": "command_line",
+          "op": "contains",
+          "value": "-EncodedCommand"
+        },
+        "and"
+      ],
+      "attack": [
+        "T1059.001"
+      ],
+      "provenance": "Humo Security starter content; synthetic validation",
+      "enabled": true
+    },
+    {
+      "id": "broad-process-access",
+      "version": 1,
+      "name": "Broad Process Access",
+      "description": "The observed process open requested a broad access mask.",
+      "severity": "low",
+      "families": [
+        [
+          "windows.sysmon",
+          10
+        ]
+      ],
+      "required": [],
+      "expression": [
+        {
+          "field": "access_mask",
+          "op": "eq",
+          "value": 2097151
+        }
+      ],
+      "attack": [],
+      "provenance": "Humo Security starter content; synthetic validation",
+      "enabled": true
+    },
+    {
+      "id": "smb-destination-port",
+      "version": 1,
+      "name": "Smb Destination Port",
+      "description": "The recorded network destination uses TCP/UDP port 445; review in context.",
+      "severity": "low",
+      "families": [
+        [
+          "windows.sysmon",
+          3
+        ]
+      ],
+      "required": [],
+      "expression": [
+        {
+          "field": "destination_port",
+          "op": "eq",
+          "value": 445
+        }
+      ],
+      "attack": [],
+      "provenance": "Humo Security starter content; synthetic validation",
+      "enabled": true
+    },
+    {
+      "id": "script-file-created",
+      "version": 1,
+      "name": "Script File Created",
+      "description": "A PowerShell script filename was observed in file-create telemetry.",
+      "severity": "low",
+      "families": [
+        [
+          "windows.sysmon",
+          11
+        ]
+      ],
+      "required": [],
+      "expression": [
+        {
+          "field": "file_name",
+          "op": "suffix",
+          "value": ".ps1"
+        }
+      ],
+      "attack": [],
+      "provenance": "Humo Security starter content; synthetic validation",
+      "enabled": true
+    },
+    {
+      "id": "security-log-cleared",
+      "version": 1,
+      "name": "Security Log Cleared",
+      "description": "Windows recorded clearing of the Security audit log.",
+      "severity": "low",
+      "families": [
+        [
+          "windows.security",
+          1102
+        ]
+      ],
+      "required": [],
+      "expression": [
+        {
+          "field": "log_name",
+          "op": "eq",
+          "value": "Security"
+        }
+      ],
+      "attack": [
+        "T1070.001"
+      ],
+      "provenance": "Humo Security starter content; synthetic validation",
+      "enabled": true
+    },
+    {
+      "id": "failed-logon",
+      "version": 1,
+      "name": "Failed Logon",
+      "description": "A Windows logon failure was observed; review source and context.",
+      "severity": "low",
+      "families": [
+        [
+          "windows.security",
+          4625
+        ]
+      ],
+      "required": [],
+      "expression": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": 2
+        }
+      ],
+      "attack": [],
+      "provenance": "Humo Security starter content; synthetic validation",
+      "enabled": true
+    },
+    {
+      "id": "dynamic-dns-review",
+      "version": 1,
+      "name": "Dynamic Dns Review",
+      "description": "The DNS question ends with a starter-listed dynamic DNS domain.",
+      "severity": "low",
+      "families": [
+        [
+          "windows.sysmon",
+          22
+        ]
+      ],
+      "required": [],
+      "expression": [
+        {
+          "field": "query_name",
+          "op": "suffix",
+          "value": ".duckdns.org"
+        }
+      ],
+      "attack": [],
+      "provenance": "Humo Security starter content; synthetic validation",
+      "enabled": true
+    }
+  ]
+}

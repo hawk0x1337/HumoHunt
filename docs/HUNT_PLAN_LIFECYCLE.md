@@ -1,0 +1,9 @@
+﻿# Hunt plan lifecycle and source freshness
+
+A plan is VALIDATED when every authorized objective already has verified retained evidence. It is READY_FOR_EXECUTION when every unresolved objective has a selected safe step, PARTIAL when only a subset can be planned, or DEFERRED when no executable step is currently eligible. Validation can return INVALIDATED or EXPIRED without any authorized plan. Planning status records investigative readiness, not a security verdict.
+
+Default plan lifetime is five minutes, capped by the hypothesis, authorization and any pinned intelligence freshness deadline. Revalidation uses current scope, live hypothesis revision, current authorization, capability state and source views. A changed revision, withdrawn authorization, missing required source, changed source binding, invalid shape, or failed regeneration invalidates the original plan. A bounded plan window may still be in progress. This is explicit metadata and cannot authorize querying beyond the granted interval.
+
+Spool and graph requirements use separate fresh read transactions. Source metadata can pin a known revision or retention boundary. Outstanding spool cursors are outside the plan contract. The caller starts a fresh read after spool mutations. Graph lag and visibility remain uncertain in the absence of qualified metadata. Intelligence conditions bind the supplied snapshot reference and evaluation time without claiming a cross-source transaction. Full analytical finding history and historical baseline reference samples remain limited or caller-bound.
+
+Stop conditions cover fulfilled investigation objectives, unavailable sources, exhausted budget, time-bound exit, unresolved entity scope, unsupported capabilities, retention gaps, inactive hypotheses and withdrawn authorization. The caller owns plan storage and retrieval, and can regenerate deterministically from the same inputs. No plan database or automatic execution state is introduced.

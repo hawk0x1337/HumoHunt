@@ -1,0 +1,7 @@
+﻿# Correlation Finding Contract
+
+Version 1 fields include stable ID, rule ID and version, configuration version, tenant and opaque join scope, severity and rationale, window, evidence stages and limitations. Each supporting element identifies its zero-based stage, persisted evidence ID, normalized event time, time basis, ingestion time and any linked analytical finding IDs. A completed sequence contains all mandatory stages. Missing or ambiguous observations surface through admission limitations, diagnostics or unfinished replay counts rather than a synthetic stage in a finding. Severity is author-assigned. No confidence score is emitted.
+
+Finding ID hashes contract/configuration content, rule identity, scope and ordered evidence IDs. Equivalent admitted replay input and configuration produce the same IDs. Sparse or reordered inputs outside the watermark contract can change which chain is admitted. Upstream references are bound to the supporting event and tenant. A behavioral attachment is checked against its threshold-crossing evidence ID, scope and time interval. Upstream producers and the caller remain responsible for authenticating the underlying evidence.
+
+The engine does not persist its state or acknowledge spool records. A consumer should checkpoint only after downstream durability and use the stable finding ID for idempotency. Replaying after restart from a boundary must include enough earlier observations to reconstruct the rule window. Keep rule versions immutable across replay.

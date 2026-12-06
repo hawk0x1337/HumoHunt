@@ -1,0 +1,86 @@
+{
+  "event_id": "ev_dc0b0ce371dfe0fc53d6f3f0a533879bbeec129d",
+  "tenant_id": "lab",
+  "source_type": "windows.security",
+  "event_code": 4688,
+  "host": null,
+  "raw_sha256": "21d8b1cf3bd9cb7b51b5b750a81cc265d47582139238c6c362077a2aaabab250",
+  "source": "[REDACTED]",
+  "line_no": 1,
+  "ingest_time": "2026-01-02T00:00:00Z",
+  "event_time": "2026-01-02T00:00:00Z",
+  "time_basis": "missing",
+  "time_evidence": {
+    "host_utc": null,
+    "record_time": null,
+    "local_time": null,
+    "collector_time": null,
+    "originals": {}
+  },
+  "clock_offset_seconds": null,
+  "mapping": "mapped",
+  "ocsf": {
+    "class_uid": 1007,
+    "category_uid": 1,
+    "activity_id": 1,
+    "type_uid": 100701,
+    "severity_id": 1,
+    "metadata": {
+      "version": "1.10.0",
+      "product": {
+        "name": "Microsoft Windows Security Auditing",
+        "vendor_name": "Microsoft"
+      },
+      "event_code": "4688",
+      "log_name": "Security",
+      "logged_time": 1767312000000
+    },
+    "device": {
+      "type_id": 0
+    },
+    "process": {
+      "pid": 42
+    },
+    "actor": {},
+    "time": 1767312000000
+  },
+  "quality": {
+    "schema_version": 1,
+    "mapping_version": 3,
+    "field_actions": {
+      "CommandLine": "removed"
+    },
+    "field_availability": {
+      "Channel": "present",
+      "EventID": "present",
+      "Version": "missing",
+      "SourceName": "missing",
+      "Hostname": "missing",
+      "TimeCreated": "missing",
+      "UtcTime": "missing",
+      "EventTime": "missing",
+      "@timestamp": "missing",
+      "SubjectUserSid": "missing",
+      "SubjectUserName": "missing",
+      "SubjectDomainName": "missing",
+      "SubjectLogonId": "unsupported",
+      "NewProcessId": "present",
+      "NewProcessName": "missing",
+      "ProcessId": "missing",
+      "ParentProcessName": "missing",
+      "CommandLine": "removed",
+      "TargetLogonId": "missing"
+    },
+    "source_version": null,
+    "privacy_mode": "strict",
+    "schema_validated": true,
+    "time_fallback": true,
+    "clock_uncertain": true,
+    "flags": [
+      "source_version_unknown"
+    ]
+  },
+  "notes": [
+    "actor unknown in source"
+  ]
+}

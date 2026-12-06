@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "rules": [
+    {
+      "id": "interpreter-then-network",
+      "version": 1,
+      "join": "process",
+      "stages": [
+        {
+          "family": [
+            "windows.sysmon",
+            1
+          ],
+          "interpreter": true
+        },
+        {
+          "family": [
+            "windows.sysmon",
+            3
+          ]
+        }
+      ],
+      "window_seconds": 60,
+      "gap_seconds": 30,
+      "severity": "low",
+      "rationale": "The same boot-scoped interpreter process was observed connecting after execution."
+    },
+    {
+      "id": "execution-then-file",
+      "version": 1,
+      "join": "process",
+      "stages": [
+        {
+          "family": [
+            "windows.sysmon",
+            1
+          ]
+        },
+        {
+          "family": [
+            "windows.sysmon",
+            11
+          ]
+        }
+      ],
+      "window_seconds": 60,
+      "gap_seconds": 30,
+      "severity": "low",
+      "rationale": "A file creation followed execution of the same boot-scoped process."
+    },
+    {
+      "id": "failed-then-successful-logon",
+      "version": 1,
+      "join": "account",
+      "stages": [
+        {
+          "family": [
+            "windows.security",
+            4625
+          ],
+          "count": 3
+        },
+        {
+          "family": [
+            "windows.security",
+            4624
+          ]
+        }
+      ],
+      "window_seconds": 60,
+      "gap_seconds": 30,
+      "severity": "low",
+      "rationale": "Three failures preceded an observed success for one authority-scoped account on the same asset."
+    },
+    {
+      "id": "execution-then-broad-access",
+      "version": 1,
+      "join": "process",
+      "stages": [
+        {
+          "family": [
+            "windows.sysmon",
+            1
+          ]
+        },
+        {
+          "family": [
+            "windows.sysmon",
+            10
+          ],
+          "detection": "broad-process-access"
+        }
+      ],
+      "window_seconds": 60,
+      "gap_seconds": 30,
+      "severity": "low",
+      "rationale": "The launched process later appeared as the target of a broad-access finding."
+    },
+    {
+      "id": "script-host-then-log-clear",
+      "version": 1,
+      "join": "asset",
+      "stages": [
+        {
+          "family": [
+            "windows.security",
+            4688
+          ],
+          "detection": "script-host-process"
+        },
+        {
+          "family": [
+            "windows.security",
+            1102
+          ]
+        }
+      ],
+      "window_seconds": 60,
+      "gap_seconds": 30,
+      "severity": "low",
+      "rationale": "A script-host finding and later audit log clearing occurred on the same asset."
+    },
+    {
+      "id": "network-finding-then-burst",
+      "version": 1,
+      "join": "asset",
+      "stages": [
+        {
+          "family": [
+            "windows.sysmon",
+            3
+          ],
+          "detection": "smb-destination-port"
+        },
+        {
+          "family": [
+            "windows.sysmon",
+            3
+          ],
+          "behavior": "network"
+        }
+      ],
+      "window_seconds": 60,
+      "gap_seconds": 30,
+      "severity": "low",
+      "rationale": "A port observation preceded a network frequency deviation on the same asset."
+    }
+  ]
+}

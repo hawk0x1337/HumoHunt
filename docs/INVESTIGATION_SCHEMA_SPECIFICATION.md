@@ -1,0 +1,5 @@
+# Investigation schema v1
+
+A submission consists of Hunt Plan v1 bytes and an optional process-local cancellation event. The resolver supplies the authoritative Hypothesis v1 revision, Authorization, Query v1 engine, source views and selected intelligence snapshot. The engine binds the exact plan and grant by regeneration. The stable investigation identifier hashes the v1 namespace and plan identifier. Replays of the same plan share the identifier and each invocation has its own runtime.
+
+Reports include investigation, plan, planning-policy, execution-policy and hypothesis version bindings, tenant, opaque entity binding, half-open authorized investigation window, plan objective, input finding references, expected objectives, step records, provenance, unresolved requirements, consumption, lifecycle state and reason. The hypothesis is represented by its ID, revision, profile and code-owned proposition. Original finding references are input context. Query observations populate a separate ledger. [Report contract](INVESTIGATION_REPORT_CONTRACT.md)

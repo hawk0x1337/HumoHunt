@@ -1,3 +1,6 @@
+# INACTIVE until the repository is hosted on GitHub (remote CI is not connected).
+# Meanwhile: `make check-updates` lists pinned images whose tags point to newer digests;
+# pins are updated manually and verified with `make ci`.
 version: 2
 updates:
   - package-ecosystem: github-actions

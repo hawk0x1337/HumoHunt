@@ -13,7 +13,7 @@ Options: OPA (Rego) and Cedar.
 ## Decision
 Use **Open Policy Agent** as a separate service:
 - Runs as its own container in compose (`openpolicyagent/opa`, version pinned in Phase 3),
-  serving its REST data API; HuntAgent queries a single decision document per tool call with an
+  serving its REST data API; HumoHunt queries a single decision document per tool call with an
   `input` containing `{principal, tenant_id, autonomy_level, tool, arguments_summary, budget}`.
 - Policies live in `policy/` in this repo, written in Rego with `default allow := false`, and are
   unit-tested with `opa test` in CI. Every rule has positive and negative tests.

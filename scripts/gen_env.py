@@ -39,7 +39,12 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
             lines.append(f"{key}={fresh}")
         else:
             lines.append(template_line)
-    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    try:
+        with target.open("w" if args.force else "x", encoding="utf-8") as output:
+            output.write("\n".join(lines) + "\n")
+    except FileExistsError:
+        print(".env already exists; use --force to overwrite", file=sys.stderr)
+        return 1
     print(f"wrote {target}")
     return 0
 

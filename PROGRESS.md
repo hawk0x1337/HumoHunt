@@ -2,6 +2,77 @@
 
 Status log per SPEC §9/§10. Newest entry first. Every claim here is backed by command output.
 
+> **CI is LOCAL (`make ci`); the remote CI is not connected** (no GitHub). Last local CI run:
+> see "Part 1 — CI" below (log file in `ci-logs/`, git-ignored).
+
+---
+
+## Owner task "Part 1" — Phase 0 / 1A follow-ups — 2026-11-28 — done, awaiting owner review
+
+### 1. Honest metrics: parse rate ≠ OCSF mapping rate
+`make eval` (= `scripts/normalization_report.py` on the full OTRF datasets, fetched and
+sha256-verified by `scripts/fetch_otrf.py`) reports both. Definitions (in code and tested):
+parse rate = (unique events + recognized exact duplicates) / non-blank records;
+OCSF mapping rate = OCSF-mapped unique events / unique events.
+```
+dataset                                     records  unique  dup quar   parsed       OCSF-mapped
+cmd_lsass_memory_dumpert_syscalls               118     110    8    0   100.0%      47 ( 42.7%)
+covenant_sharpwmi_create_dcerpc_wmi            2343    2343    0    0   100.0%     692 ( 29.5%)
+psh_lsass_memory_dump_comsvcs                   184     175    9    0   100.0%      73 ( 41.7%)
+schtask_create                                 1041    1029   12    0   100.0%     453 ( 44.0%)
+TOTAL                                          3686    3657   29    0   100.0%    1265 ( 34.6%)
+```
+**Corrections to the 1A report:** 3,686 records (not 3,687 — a blank line was counted); 29 exact
+duplicates (not 17 — the 12 in `schtask_create` were missing because they were counted on the
+fixture subset). The committed fixtures over-represent mappable types (47.0 % mapped vs 34.6 % on
+full data); the report prints this warning when run on fixtures. Top unmapped types (priority for
+mapping work): Sysmon 7 (668), 12 (552), 13 (378); Security 4656 (158), 4658 (135), 5156 (134).
+
+### 2. Low findings of the Phase 0 review
+| ID | Finding | Resolution | Regression test |
+|---|---|---|---|
+| L1 | Images/actions not pinned | **Fixed**: 7 image pins by digest (+ removed the implicit `# syntax=docker/dockerfile:1` frontend image), 3 actions pinned to release commit SHAs | `test_all_images_and_actions_are_pinned`, `make check-pins` |
+| L2 | Runtime user owned the code | Fixed (Phase 0) | `test_runtime_image_code_is_root_owned_and_runs_unprivileged` (new) |
+| L3 | `/ready` disclosed exception types | Fixed (Phase 0) | `test_ready_503_without_failure_details` (existing) |
+| L4 | App uses store admin accounts | **Moved to increment 1E** (read-only users are created together with the schemas) | — |
+| L5 | `pg_isready` via socket | Fixed (Phase 0) | `test_postgres_readiness_uses_tcp_not_socket` (new) |
+| L6 | CI secrets identical / unmasked | Fixed (Phase 0) | `test_gen_env_creates_independent_secrets_and_never_overwrites`, `test_gen_env_github_mask_masks_every_secret` (new) |
+| L7 | Neo4j Community user must be `neo4j` | Fixed (Phase 0) | `test_neo4j_community_admin_user_is_fixed` (new) |
+| L8 | Docs overclaimed | Fixed (Phase 0) | **Accepted without automated test**: documentation honesty is reviewed, not unit-testable |
+
+### 3. Image pinning (T10)
+All images in `docker-compose.yml` and `Dockerfile` are `name@sha256:…` with `# tag: …` comments
+(digests read from the pulled images; the registry HTTP API returned the same 7 digests).
+`api` is built locally and exempt. `make check-pins` fails on any unpinned image/action;
+`make check-updates` lists tags that now point to new digests (no pulls, no edits; update manually,
+verify with `make ci`). Dependabot config kept but marked inactive until GitHub is connected.
+
+### 4. Local CI
+- `make ci` (`scripts/ci.sh`) runs the workflow's steps in the workflow's order through the same make
+  targets; `test_local_ci_runs_the_same_steps_as_the_workflow` fails if they drift. Integration runs
+  in an isolated compose project `humohunt-ci` with throwaway secrets; the developer's `.env` is never
+  read; a running dev stack is stopped (data kept) and restarted afterwards.
+- Pre-commit hook (`make hooks`, `.githooks/pre-commit`): ruff + mypy + unit tests. Verified: a clean
+  commit passed (`94c1f0a`), a commit with a lint error was **rejected** (exit 1). `--no-verify` is
+  forbidden by project rule (CLAUDE.md); git cannot enforce that technically on a local clone, so
+  `make ci` is the second gate.
+- `act` v0.2.99 (release checksum verified) on the workflow file itself: job `test` **succeeded**,
+  job `supply-chain` **succeeded** (incl. pinned `upload-artifact` against act's artifact server).
+  Job `integration`: ACT_INTEGRATION_RESULT
+
+### 5. ADR-0015 — graph database options (no code changed)
+`docs/adr/0015-graph-database-options.md`: 12 candidates, licenses/activity from primary sources,
+decisive facts re-verified. Dropped: Kùzu (archived 2025-10-10), NebulaGraph OSS (no release since
+2024-05-17), TigerGraph Community / PuppyGraph (proprietary, no HA). **Owner decision required**;
+the graph layer is frozen until then.
+
+### 6. SPEC: ExCyTIn-Bench moved to a separate track after Phase 3 (owner decision, marked in §11,
+§8.1 and the phase table).
+
+### 7. HAWK: all "PRODUCTION READY" / "certified" claims replaced (62 occurrences, 9 files);
+demo-quality warning added to README, PROJECT_STATUS and IMPLEMENTATION_MATRIX; HAWK tests
+still `260 passed`.
+
 ---
 
 ## Phase 1 — Data & Log Intelligence — in progress
@@ -25,7 +96,7 @@ entity resolution measured. Not yet claimed.
 
 Evidence-first approach: real OTRF Security-Datasets (MIT) were downloaded and inspected **before**
 writing parsers; OCSF 1.10.0 class/object definitions were fetched from schema.ocsf.io and vendored
-unmodified (`src/huntagent/data/ocsf/schema_1_10_0/`), and every emitted event is validated
+unmodified (`src/humohunt/data/ocsf/schema_1_10_0/`), and every emitted event is validated
 against them.
 
 Real-data findings that shaped the code (each has a test):
@@ -65,10 +136,10 @@ Windows — intentionally not changed to 0.0.0.0).
 
 `docker compose up -d --build --wait` (first run, no changes needed):
 ```
- Container huntagent-postgres-1  Healthy
- Container huntagent-clickhouse-1  Healthy
- Container huntagent-neo4j-1  Healthy
- Container huntagent-api-1  Healthy
+ Container humohunt-postgres-1  Healthy
+ Container humohunt-clickhouse-1  Healthy
+ Container humohunt-neo4j-1  Healthy
+ Container humohunt-api-1  Healthy
 == up exit code: 0 ==
 SERVICE          STATE     HEALTH
 api              running   healthy
@@ -88,7 +159,7 @@ GET /ready -> {"status":"ready","checks":[{"name":"clickhouse","ok":true},{"name
 Git repository initialised; first commit `9f98673` (secret guard: no `.env`/keys staged).
 
 ### Done
-- Repository skeleton (`src/huntagent/` per SPEC §7 names), `SPEC.md` (owner's text, verbatim),
+- Repository skeleton (`src/humohunt/` per SPEC §7 names), `SPEC.md` (owner's text, verbatim),
   `CLAUDE.md`, this file.
 - ADRs 0001–0013: OCSF, storage split, LLM provider layer, untrusted-telemetry boundary,
   connectors, hash-chained audit, orchestrator + mandatory Verifier, pySigma, toolchain,
@@ -163,7 +234,7 @@ in `.env` and failed every run — fixed (`grep -E '^[^#]*CHANGE_ME'`).
 6. OWASP Agentic-AI and most ATLAS IDs in the threat model are unverified (marked as such).
 
 ### Owner decisions recorded
-- 2026-11-28: new repo `HuntAgent` (not HAWK rework); OCSF; Neo4j Community (license review if
+- 2026-11-28: new repo `HumoHunt` (not HAWK rework); OCSF; Neo4j Community (license review if
   distributed); OPA/Rego; hold-out authored by owner/team (ADR-0012).
 - 2026-11-28: **SPEC.md replaced** with the owner's extended version (adds §0.9, §6.1–6.7, §8.1,
   chaos tests, §11 vertical slice, phase 6.5). Owner chose the full version over a shorter draft

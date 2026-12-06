@@ -1,0 +1,7 @@
+﻿# Baseline Trust Policy
+
+Telemetry supplies observations only. An authorized external control plane must approve the current snapshot and call promote with its revision token. The token detects concurrent snapshot changes and is not an access credential. The threshold is at least three qualified candidate windows by default. Promotion creates a new baseline version in the same transaction as the reference replacement. Late observations, corrupt content and unreviewed candidates cannot create a trusted reference.
+
+The caller may exclude evidence associated with suspicious findings. Any flagged observation in a submitted window excludes the whole candidate. Excessive per-window counts and deviations against an existing reference also exclude the window, clear candidate samples and mark degradation. Repeated abnormal windows do not train the reference automatically. A legitimate sudden change can require authorized reset and a fresh reviewed promotion. Reset does not replay old window observations. Candidate and reference samples are bounded independently.
+
+Cold start still needs trusted review. An adversary can influence candidate counts using numerous genuinely distinct events below per-window caps or by suppressing source coverage. A misleading approved review can still promote contaminated statistics. Do not treat approval tokens, hashes, source identifiers or successful normalization as evidence authenticity. Preserve producer provenance and review context. Do not close a window if you know its collection or replay coverage is incomplete.

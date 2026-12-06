@@ -1,0 +1,3 @@
+﻿# Entity identity model
+
+The identity helper consumes sanitized values and caller-established scopes. It returns an observed key, ambiguous status or unresolved status. A process GUID requires a host scope. A PID alone remains ambiguous because it can be reused across hosts and lifetimes. A user SID requires an authority scope. Account names alone remain ambiguous. A logon ID requires host scope and a boot epoch. SHA-256 identifies content rather than a file instance. Host names, file paths, endpoints and DNS query names remain observations without a stable entity key. The helper does not reconstruct identifiers removed by privacy policy or correlate histories.

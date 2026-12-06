@@ -1,13 +1,13 @@
-"""Smoke tests against the real docker compose stack (HUNTAGENT_RUN_INTEGRATION=1)."""
+"""Smoke tests against the real docker compose stack (HUMOHUNT_RUN_INTEGRATION=1)."""
 
 from __future__ import annotations
 
 import pytest
 from fastapi.testclient import TestClient
 
-from huntagent.api.app import create_app
-from huntagent.core.config import load_settings
-from huntagent.storage.health import default_probes, run_probes
+from humohunt.api.app import create_app
+from humohunt.core.config import load_settings
+from humohunt.storage.health import default_probes, run_probes
 
 pytestmark = pytest.mark.integration
 

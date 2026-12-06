@@ -1,0 +1,3 @@
+﻿# Sensor Security Model
+
+Collection is explicit, local, foreground and constrained by the channel and event ID allowlist. The existing privacy pipeline runs before emission. STRICT is the CLI default. STANDARD retains the documented HUMO-001 positional-secret risk. XML declarations and input above the render ceiling are rejected. Rejections carry a fixed diagnostic code. Checkpoints contain Windows bookmark XML. Keep the state directory private and local. Windows channel access is determined by the caller token and channel ACL. Successful subscription indicates access, while audit coverage remains unknown. Event metadata is provenance and does not establish authenticity.

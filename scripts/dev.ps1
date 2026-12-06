@@ -6,9 +6,9 @@
 
 .NOTES
   Docker targets and integration tests need the Docker engine. If `docker` is not available on
-  Windows, they run inside WSL (distribution from $env:HUNTAGENT_WSL_DISTRO, default "Ubuntu")
+  Windows, they run inside WSL (distribution from $env:HUMOHUNT_WSL_DISTRO, default "Ubuntu")
   via the Makefile, where the compose ports are reachable on localhost. The WSL side uses its own
-  virtualenv (~/.venvs/huntagent) so it never touches the Windows .venv.
+  virtualenv (~/.venvs/humohunt) so it never touches the Windows .venv.
 #>
 param([Parameter(Position = 0)][string]$Target = "help")
 
@@ -26,11 +26,11 @@ function Test-WindowsDocker {
 }
 
 function Invoke-InWsl([string]$MakeTarget) {
-    $distro = if ($env:HUNTAGENT_WSL_DISTRO) { $env:HUNTAGENT_WSL_DISTRO } else { "Ubuntu" }
+    $distro = if ($env:HUMOHUNT_WSL_DISTRO) { $env:HUMOHUNT_WSL_DISTRO } else { "Ubuntu" }
     if (-not (Get-Command wsl -ErrorAction SilentlyContinue)) {
         throw "Neither Docker for Windows nor WSL is available. Install Docker Desktop or WSL2 + Docker Engine."
     }
-    $inner = 'export PATH="$HOME/.local/bin:$PATH" UV_PROJECT_ENVIRONMENT="$HOME/.venvs/huntagent" && make ' + $MakeTarget
+    $inner = 'export PATH="$HOME/.local/bin:$PATH" UV_PROJECT_ENVIRONMENT="$HOME/.venvs/humohunt" && make ' + $MakeTarget
     & wsl -d $distro --cd $RepoRoot -- bash -c $inner
     if ($LASTEXITCODE -ne 0) { throw "make $MakeTarget (WSL $distro) failed with exit code $LASTEXITCODE" }
 }
@@ -66,8 +66,8 @@ switch ($Target) {
     "test"      { & $PSCommandPath lint; & $PSCommandPath typecheck; & $PSCommandPath unit; & $PSCommandPath adversarial }
     "test-integration" {
         if (Test-WindowsDocker) {
-            $env:HUNTAGENT_RUN_INTEGRATION = "1"
-            try { Invoke-Step uv @("run", "pytest", "-m", "integration") } finally { Remove-Item Env:HUNTAGENT_RUN_INTEGRATION }
+            $env:HUMOHUNT_RUN_INTEGRATION = "1"
+            try { Invoke-Step uv @("run", "pytest", "-m", "integration") } finally { Remove-Item Env:HUMOHUNT_RUN_INTEGRATION }
         } else {
             Invoke-InWsl "test-integration"
         }

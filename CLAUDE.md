@@ -1,4 +1,4 @@
-# HuntAgent — project rules
+# HumoHunt — project rules
 
 **`SPEC.md` is the source of truth.** It may be changed only with the project owner's explicit
 consent. This file condenses how to work under it. When a task conflicts with SPEC or with
@@ -31,17 +31,24 @@ security, stop and ask (SPEC §10.6).
 - **Never read, list, open, grep or otherwise inspect `eval/holdout/`** (except `MANIFEST.sha256`
   and the runner code). Never use it to tune anything. Only `make eval-holdout` runs it.
 - Never claim "done" without running the checks; reports include real output.
+- **CI is local** (`make ci`, logs in `ci-logs/`); the remote CI is not connected. A phase or
+  increment is reported only with a `make ci` PASS on the committed tree (log name in PROGRESS.md).
+- The pre-commit hook (`make hooks`: ruff + mypy + unit tests) must never be bypassed:
+  `git commit --no-verify` is forbidden. Git cannot technically prevent `--no-verify` on a local
+  clone; `make ci` is the second gate and is run before every report.
+- Ingestion metrics are always reported in pairs: **parse rate** (read and accounted for) and
+  **OCSF mapping rate** (normalized into an OCSF class, what hunting can query). Never one alone.
 - If something fails or is unfinished, say so plainly.
 - Do not invent external APIs (SIEM, EDR, CTI, pySigma backends, OPA, dataset formats, ATLAS IDs).
   If unsure, say so and verify against official docs, the installed package, or a real sample.
 
 ## Engineering rules
 
-- Python 3.12, `uv`, `src/huntagent/` layout following SPEC §7 module names. Packages are created
+- Python 3.12, `uv`, `src/humohunt/` layout following SPEC §7 module names. Packages are created
   when a phase implements them — no empty placeholder modules, no `TODO: implement`.
 - `ruff` + `mypy --strict` (src and tests) must pass. A `# type: ignore` needs a reason comment.
-- Errors derive from `huntagent.core.errors.HuntAgentError`; never swallow exceptions silently.
-- Logging via `huntagent.core.logging.get_logger`: structured events, JSON in production, never
+- Errors derive from `humohunt.core.errors.HumoHuntError`; never swallow exceptions silently.
+- Logging via `humohunt.core.logging.get_logger`: structured events, JSON in production, never
   secrets or raw telemetry (log evidence IDs).
 - Untrusted-input parsing follows ADR-0013 (RE2, limits, quarantine, fuzz tests).
 - Secrets only via environment/`.env` (git-ignored) as `SecretStr`; production fails closed.
@@ -53,8 +60,11 @@ security, stop and ask (SPEC §10.6).
 
 | Make | Windows | What |
 |---|---|---|
-| `make test` | `scripts\dev.ps1 test` | ruff, format check, mypy strict, offline tests |
-| `make adversarial` | `scripts\dev.ps1 adversarial` | threat-model tests |
+| `make ci` | `scripts\dev.ps1 ci` (runs in WSL) | **local CI**: every workflow step, log in `ci-logs/` |
+| `make test` | `scripts\dev.ps1 test` | ruff, format check, mypy strict (src, tests, scripts), unit, adversarial |
+| `make eval` | same | parse rate AND OCSF mapping rate on the full OTRF datasets |
+| `make check-pins` / `make check-updates` | same | images/actions pinned? / newer digests for pinned tags (manual update) |
 | `make audit` / `make sbom` | same | dependency vulnerability scan / CycloneDX SBOM |
-| `make up` / `make down` | same | compose stack (waits for health) |
+| `make hooks` | same (runs in WSL) | install the pre-commit hook |
+| `make up` / `make down` | same | dev compose stack (waits for health) |
 | `make test-integration` | same | tests against the running stack |

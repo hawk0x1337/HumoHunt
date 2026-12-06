@@ -16,7 +16,7 @@ after the fact and tamper-evident.
 - Append-only enforcement in the database: the application role has `INSERT` and `SELECT` only;
   a trigger rejects `UPDATE`/`DELETE`/`TRUNCATE`.
 - Writes are serialized per chain (per tenant) to keep `prev_hash` linear.
-- `huntagent audit verify` re-walks the chain and reports the first broken link.
+- `humohunt audit verify` re-walks the chain and reports the first broken link.
 - Optional periodic anchoring of the head hash to external storage (WORM bucket) — later phase.
 
 ## Consequences

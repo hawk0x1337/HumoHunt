@@ -54,7 +54,7 @@ sbom: ## CycloneDX SBOM of runtime dependencies -> sbom.cdx.json
 	$(UV) tool run --from $(CYCLONEDX) cyclonedx-py requirements .requirements.lock.txt --output-format JSON -o sbom.cdx.json
 
 test-integration: ## Smoke tests against the running compose stack
-	HUNTAGENT_RUN_INTEGRATION=1 $(UV) run pytest -m integration
+	HUMOHUNT_RUN_INTEGRATION=1 $(UV) run pytest -m integration
 
 ci: ## LOCAL CI: same steps as .github/workflows/ci.yml, log in ci-logs/ (remote CI not connected)
 	bash scripts/ci.sh

@@ -1,18 +1,59 @@
+# Virtual environments & packaging artifacts
 .venv/
-.env
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
-.coverage
-coverage.xml
-htmlcov/
+venv/
+.packaging-venv/
+.phase*/
 dist/
 build/
 *.egg-info/
+*.whl
+
+# Python & test/lint caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.pytest-*/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Secrets, environment files, and key material
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+*.cer
+*.csr
+*.jks
+*.keystore
+
+# Local databases & runtime spools
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.db
+
+# Datasets, holdout data, generated SBOM/lock exports, and logs
 data/datasets/
+eval/holdout/data/
 .requirements.lock.txt
 sbom.cdx.json
-eval/holdout/data/
 ci-logs/
+*.log
+
+# OS and IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

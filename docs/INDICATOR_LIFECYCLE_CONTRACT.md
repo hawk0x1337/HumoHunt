@@ -1,0 +1,9 @@
+﻿# Indicator lifecycle and replay
+
+The revision key is source, original object ID and offset-normalized modification time. Identical imported content is idempotent. Conflicting content at the same revision rolls back the page. A previously unseen older ordinary revision is counted as stale and leaves current state intact. An out-of-order revocation fails explicitly for operator resolution. Once admitted, a revoked object cannot be reactivated by any later nonidentical revision.
+
+A snapshot binds the store ID, generation and caller-provided evaluation time. Generation describes which revisions and retirements are visible. Evaluation time describes when current actionability is assessed. Choose both explicitly for deterministic replay. The latest visible revision supersedes older selectors even when its indicator value changes. Historical evaluation does not reconstruct a revision that was unavailable in the selected generation.
+
+The observation must fall inside the assertion's inclusive start and exclusive end window. Revoked revisions do not match. An assertion valid at observation time and expired at evaluation time can supply historical context marked EXPIRED. Unreviewed sources remain UNVERIFIED independently of source confidence. Conflicting positions produce CONFLICTED output. Missing, uncertain, or future observation times produce UNKNOWN.
+
+Retire a source to deactivate it in newer generations while retaining existing snapshots. Explicit purge deletes at most 1,024 retired rows per call and advances the snapshot floor past affected revisions. Retired source identity remains recorded and cannot be reused in that store. SQLite reuses freed pages rather than shrinking the file automatically. Active revisions are never silently evicted to make room. Plan rotation to an authorized fresh store if an active source reaches quota.

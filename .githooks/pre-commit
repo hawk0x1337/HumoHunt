@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# HuntAgent pre-commit gate: ruff + mypy --strict + unit tests on the working tree.
+# HumoHunt pre-commit gate: ruff + mypy --strict + unit tests on the working tree.
 # Project rule (CLAUDE.md): bypassing this hook with `git commit --no-verify` is forbidden.
 # The full gate (integration, audit, SBOM, pins, eval) is `make ci`.
 set -euo pipefail
@@ -7,7 +7,7 @@ cd "$(git rev-parse --show-toplevel)"
 export PATH="$HOME/.local/bin:$PATH"
 if [ -z "${UV_PROJECT_ENVIRONMENT:-}" ] && grep -qi microsoft /proc/version 2>/dev/null; then
   # WSL on a Windows checkout: keep the Linux venv separate from the Windows .venv
-  export UV_PROJECT_ENVIRONMENT="$HOME/.venvs/huntagent"
+  export UV_PROJECT_ENVIRONMENT="$HOME/.venvs/humohunt"
 fi
 echo "pre-commit: ruff"
 uv run ruff check .

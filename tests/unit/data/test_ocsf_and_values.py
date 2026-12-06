@@ -4,11 +4,11 @@ from datetime import UTC, datetime
 
 import pytest
 
-from huntagent.data.ocsf import class_schema, class_uid, enum_values, type_uid, validate_event
-from huntagent.data.timeline import _snap
-from huntagent.data.windows.mapping import _logon_type_id
-from huntagent.data.windows.times import parse_timestamp
-from huntagent.data.windows.values import (
+from humohunt.data.ocsf import class_schema, class_uid, enum_values, type_uid, validate_event
+from humohunt.data.timeline import _snap
+from humohunt.data.windows.mapping import _logon_type_id
+from humohunt.data.windows.times import parse_timestamp
+from humohunt.data.windows.values import (
     clean,
     guid,
     logon_id,

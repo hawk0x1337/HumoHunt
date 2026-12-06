@@ -1,0 +1,9 @@
+﻿# Evidence Replay Contract
+
+EvidenceStore format v1 exposes atomic append or append_batch, bounded ordered replay, per-consumer pending reads and acknowledgments, status, bounded retention, and close. Batches contain 1–128 records and each serialized payload is capped at 256 KiB. Result payload bounds exclude Python object overhead. The delivery engine runs synchronously and creates no queues or worker threads.
+
+Replay returns StoredEvidence with the original normalized model and a local monotonically increasing commit sequence. Pass the last sequence as the exclusive after cursor. The time range uses persisted UTC event time, with an inclusive start and exclusive end. Source filters use source_type and evidence filters use persisted evidence ID. Sequence gaps can reflect expiration. Replay is ordered by commit sequence, not event timestamp. It preserves evidence identity, mapping version, privacy attribution and timestamps without normalization. Legacy records remain readable. Unsupported future evidence quality versions fail closed.
+
+Payloads use compact deterministic JSON with sorted keys, without compression. SHA-256 detects accidental payload corruption. validate runs SQLite structural and foreign-key checks, validates payloads, and compares indexed metadata with the decoded record. This does not establish authenticity or forensic chain of custody. A replay failure leaves the original data in place for investigation.
+
+Register a distinct consumer for each independently tracked destination. Up to eight are allowed. Pending selects current unacknowledged rows and does not change state. Acknowledgments are explicit and atomically persisted. Use one delivery invocation at a time per consumer when duplicate remote attempts matter. There is no distributed lease or exactly-once delivery.

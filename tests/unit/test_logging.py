@@ -5,7 +5,7 @@ import json
 import pytest
 import structlog
 
-from huntagent.core.logging import MAX_VALUE_LENGTH, REDACTED, configure_logging, redact_sensitive
+from humohunt.core.logging import MAX_VALUE_LENGTH, REDACTED, configure_logging, redact_sensitive
 
 
 def test_redacts_credential_keys() -> None:

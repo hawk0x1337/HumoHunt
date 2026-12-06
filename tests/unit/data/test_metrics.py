@@ -6,7 +6,7 @@ import io
 import json
 from datetime import UTC, datetime
 
-from huntagent.data.pipeline import normalize_windows_ndjson
+from humohunt.data.pipeline import normalize_windows_ndjson
 
 SYSMON = "Microsoft-Windows-Sysmon/Operational"
 SYSMON_1 = {"EventID": 1, "Channel": SYSMON, "Hostname": "h", "ProcessId": "1",

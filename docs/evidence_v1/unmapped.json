@@ -1,0 +1,58 @@
+{
+  "event_id": "ev_78e845499e64b4dc82789bd5e7bd1223fbe7e135",
+  "tenant_id": "lab",
+  "source_type": "windows.security",
+  "event_code": 4688,
+  "host": null,
+  "raw_sha256": "e8ce2b9a432d1ec12a39532cef679bf4d837ce30e99c0016b766e7280c433559",
+  "source": "synthetic",
+  "line_no": 1,
+  "ingest_time": "2026-01-02T00:00:00Z",
+  "event_time": "2026-01-02T00:00:00Z",
+  "time_basis": "missing",
+  "time_evidence": {
+    "host_utc": null,
+    "record_time": null,
+    "local_time": null,
+    "collector_time": null,
+    "originals": {}
+  },
+  "clock_offset_seconds": null,
+  "mapping": "unmapped_event_type",
+  "ocsf": null,
+  "quality": {
+    "schema_version": 1,
+    "mapping_version": 3,
+    "field_actions": {},
+    "field_availability": {
+      "Channel": "present",
+      "EventID": "present",
+      "Version": "present",
+      "SourceName": "missing",
+      "Hostname": "missing",
+      "TimeCreated": "missing",
+      "UtcTime": "missing",
+      "EventTime": "missing",
+      "@timestamp": "missing",
+      "SubjectUserSid": "missing",
+      "SubjectUserName": "missing",
+      "SubjectDomainName": "missing",
+      "SubjectLogonId": "unsupported",
+      "NewProcessId": "present",
+      "NewProcessName": "missing",
+      "ProcessId": "missing",
+      "ParentProcessName": "missing",
+      "CommandLine": "missing",
+      "TargetLogonId": "missing"
+    },
+    "source_version": 255,
+    "privacy_mode": "standard",
+    "schema_validated": false,
+    "time_fallback": true,
+    "clock_uncertain": true,
+    "flags": [
+      "unsupported_source_version"
+    ]
+  },
+  "notes": []
+}

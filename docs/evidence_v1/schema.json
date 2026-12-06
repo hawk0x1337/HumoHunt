@@ -1,0 +1,317 @@
+{
+  "$defs": {
+    "EvidenceQuality": {
+      "description": "Bounded transformation metadata outside the OCSF projection.",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "mapping_version": {
+          "default": 2,
+          "title": "Mapping Version",
+          "type": "integer"
+        },
+        "field_actions": {
+          "additionalProperties": {
+            "maxLength": 32,
+            "type": "string"
+          },
+          "maxProperties": 80,
+          "propertyNames": {
+            "maxLength": 64
+          },
+          "title": "Field Actions",
+          "type": "object"
+        },
+        "field_availability": {
+          "additionalProperties": {
+            "$ref": "#/$defs/FieldAvailability"
+          },
+          "maxProperties": 40,
+          "propertyNames": {
+            "maxLength": 64
+          },
+          "title": "Field Availability",
+          "type": "object"
+        },
+        "source_version": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Version"
+        },
+        "privacy_mode": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Privacy Mode"
+        },
+        "schema_validated": {
+          "title": "Schema Validated",
+          "type": "boolean"
+        },
+        "time_fallback": {
+          "title": "Time Fallback",
+          "type": "boolean"
+        },
+        "clock_uncertain": {
+          "title": "Clock Uncertain",
+          "type": "boolean"
+        },
+        "flags": {
+          "default": [],
+          "items": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "maxItems": 16,
+          "title": "Flags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_validated",
+        "time_fallback",
+        "clock_uncertain"
+      ],
+      "title": "EvidenceQuality",
+      "type": "object"
+    },
+    "FieldAvailability": {
+      "enum": [
+        "present",
+        "missing",
+        "invalid",
+        "redacted",
+        "removed",
+        "unsupported",
+        "unknown"
+      ],
+      "title": "FieldAvailability",
+      "type": "string"
+    },
+    "MappingStatus": {
+      "enum": [
+        "mapped",
+        "unmapped_event_type"
+      ],
+      "title": "MappingStatus",
+      "type": "string"
+    },
+    "TimeBasis": {
+      "description": "How ``NormalizedEvent.event_time`` was obtained \u2014 consumers must not assume UTC blindly.",
+      "enum": [
+        "host_utc",
+        "record_utc",
+        "local_corrected",
+        "local_unverified",
+        "collector",
+        "missing"
+      ],
+      "title": "TimeBasis",
+      "type": "string"
+    },
+    "TimeEvidence": {
+      "description": "All time fields found on a record (parsed). ``None`` means absent or unparseable.",
+      "properties": {
+        "host_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Host Utc"
+        },
+        "record_time": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Record Time"
+        },
+        "local_time": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Local Time"
+        },
+        "collector_time": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Collector Time"
+        },
+        "originals": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Originals",
+          "type": "object"
+        }
+      },
+      "title": "TimeEvidence",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "tenant_id": {
+      "title": "Tenant Id",
+      "type": "string"
+    },
+    "source_type": {
+      "title": "Source Type",
+      "type": "string"
+    },
+    "event_code": {
+      "title": "Event Code",
+      "type": "integer"
+    },
+    "host": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Host"
+    },
+    "raw_sha256": {
+      "title": "Raw Sha256",
+      "type": "string"
+    },
+    "source": {
+      "title": "Source",
+      "type": "string"
+    },
+    "line_no": {
+      "title": "Line No",
+      "type": "integer"
+    },
+    "ingest_time": {
+      "format": "date-time",
+      "title": "Ingest Time",
+      "type": "string"
+    },
+    "event_time": {
+      "format": "date-time",
+      "title": "Event Time",
+      "type": "string"
+    },
+    "time_basis": {
+      "$ref": "#/$defs/TimeBasis"
+    },
+    "time_evidence": {
+      "$ref": "#/$defs/TimeEvidence"
+    },
+    "clock_offset_seconds": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Clock Offset Seconds"
+    },
+    "mapping": {
+      "$ref": "#/$defs/MappingStatus"
+    },
+    "ocsf": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Ocsf"
+    },
+    "quality": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/EvidenceQuality"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "notes": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "event_id",
+    "tenant_id",
+    "source_type",
+    "event_code",
+    "host",
+    "raw_sha256",
+    "source",
+    "line_no",
+    "ingest_time",
+    "event_time",
+    "time_basis",
+    "time_evidence",
+    "mapping",
+    "ocsf"
+  ],
+  "title": "NormalizedEvent",
+  "type": "object"
+}

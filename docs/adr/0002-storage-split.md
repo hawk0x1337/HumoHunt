@@ -1,5 +1,8 @@
 # ADR-0002: Storage split — ClickHouse, Neo4j, Postgres
 
+> **2026-11-28:** the graph-database choice is reopened in ADR-0015 (on-prem licensing, HA,
+> multi-tenancy, project activity). Until the owner decides, the graph layer is not developed.
+
 - Status: Accepted (2026-11-28)
 
 ## Context

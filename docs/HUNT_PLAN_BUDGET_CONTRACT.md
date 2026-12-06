@@ -1,0 +1,9 @@
+﻿# Hunt plan budget contract
+
+Default plan limits are six steps, ten candidate queries, 256 retained records scanned, 96 returned records, 2,048 intermediate units, graph depth one, 384 graph nodes, 512 edges, 1,200 ms of reserved cooperative query deadlines, 64 expression units and 32 KiB of serialized output. Planning uses a 200 ms cooperative budget and two nonblocking admission slots. All limits are finite validated deployment settings.
+
+A normal context step reserves 32 records scanned, 16 returned, 64 graph nodes, 96 edges and 180 ms. One indexed anchor verification reserves one scanned record, one return and 80 ms. The conditional intelligence lookup reserves one scan, eight returned attribution records, up to 1,024 intermediate units and 200 ms. The intermediate count is a conservative item reservation for supported adapter work, including graph adjacency and join work or local intelligence matching. It is not a memory measurement. Graph depth uses a maximum across steps. Other resource reservations sum across all steps.
+
+Selection admits an entire dependency group atomically into the plan budget. It never increases a configured limit to fit the next step. Deferred objectives identify resource exhaustion explicitly. Serialization checks the assembled envelope. The structural validator recalculates Query v1 complexity and all resource reservations from the embedded step budgets. Before execution, revalidation must enforce the active deployment policy and preserve those budgets without expansion.
+
+Execution estimates are reservations based on query budgets, rather than observed runtimes. A future executor must stop when remaining scan, result, intermediate or time budget is exhausted. This phase measures planner wall time and output size separately. It makes no hard deadline claim for underlying SQLite or platform calls.

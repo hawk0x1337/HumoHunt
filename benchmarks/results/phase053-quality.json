@@ -1,0 +1,43 @@
+﻿[
+  {
+    "mode": "standard",
+    "input": 11,
+    "mapped": 6,
+    "unmapped": 2,
+    "quarantined": 2,
+    "duplicates": 1,
+    "timestamp_fallbacks": 5,
+    "flags": {
+      "source_version_unknown": 7,
+      "invalid_ip": 1,
+      "invalid_port": 1,
+      "direction_unknown": 1,
+      "unsupported_source_version": 1
+    },
+    "field_actions": {
+      "redacted": 1,
+      "invalid": 2
+    }
+  },
+  {
+    "mode": "strict",
+    "input": 11,
+    "mapped": 5,
+    "unmapped": 3,
+    "quarantined": 2,
+    "duplicates": 1,
+    "timestamp_fallbacks": 5,
+    "flags": {
+      "source_version_unknown": 7,
+      "invalid_port": 1,
+      "direction_unknown": 1,
+      "unsupported_source_version": 1,
+      "projection_unavailable_after_privacy": 1
+    },
+    "field_actions": {
+      "removed": 7,
+      "invalid": 1,
+      "redacted": 2
+    }
+  }
+]

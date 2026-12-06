@@ -11,9 +11,9 @@ from pathlib import Path
 import pytest
 import structlog
 
-from huntagent.core.config import load_settings
-from huntagent.core.errors import ConfigurationError
-from huntagent.core.logging import REDACTED, configure_logging
+from humohunt.core.config import load_settings
+from humohunt.core.errors import ConfigurationError
+from humohunt.core.logging import REDACTED, configure_logging
 
 SECRET = "TopSecretValue-123456789"
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -32,10 +32,10 @@ def _records(out: str) -> list[dict[str, object]]:
 
 
 def test_config_error_never_echoes_secret_values(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("HUNTAGENT_ENV", "production")
-    monkeypatch.setenv("HUNTAGENT_SECRET_KEY", "short")
+    monkeypatch.setenv("HUMOHUNT_ENV", "production")
+    monkeypatch.setenv("HUMOHUNT_SECRET_KEY", "short")
     for store in ("CLICKHOUSE", "NEO4J", "POSTGRES"):
-        monkeypatch.setenv(f"HUNTAGENT_{store}__PASSWORD", SECRET)
+        monkeypatch.setenv(f"HUMOHUNT_{store}__PASSWORD", SECRET)
     with pytest.raises(ConfigurationError) as exc:
         load_settings()
     assert SECRET not in str(exc.value)
@@ -43,7 +43,7 @@ def test_config_error_never_echoes_secret_values(monkeypatch: pytest.MonkeyPatch
 
 
 def test_type_errors_do_not_echo_input(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("HUNTAGENT_POSTGRES__PORT", f"not-a-port-{SECRET}")
+    monkeypatch.setenv("HUMOHUNT_POSTGRES__PORT", f"not-a-port-{SECRET}")
     with pytest.raises(ConfigurationError) as exc:
         load_settings()
     assert SECRET not in str(exc.value)
@@ -54,17 +54,17 @@ def test_production_rejects_env_example_placeholders(monkeypatch: pytest.MonkeyP
         key, sep, value = line.partition("=")
         if sep and not line.startswith("#"):
             monkeypatch.setenv(key.strip(), value.strip())
-    monkeypatch.setenv("HUNTAGENT_ENV", "production")
+    monkeypatch.setenv("HUMOHUNT_ENV", "production")
     with pytest.raises(ConfigurationError, match="CHANGE_ME"):
         load_settings()
 
 
 def test_production_rejects_long_placeholder(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("HUNTAGENT_ENV", "production")
-    monkeypatch.setenv("HUNTAGENT_SECRET_KEY", "change_me_" + "x" * 40)
+    monkeypatch.setenv("HUMOHUNT_ENV", "production")
+    monkeypatch.setenv("HUMOHUNT_SECRET_KEY", "change_me_" + "x" * 40)
     for store in ("CLICKHOUSE", "NEO4J", "POSTGRES"):
-        monkeypatch.setenv(f"HUNTAGENT_{store}__PASSWORD", "p" * 20)
-    with pytest.raises(ConfigurationError, match="HUNTAGENT_SECRET_KEY still contains"):
+        monkeypatch.setenv(f"HUMOHUNT_{store}__PASSWORD", "p" * 20)
+    with pytest.raises(ConfigurationError, match="HUMOHUNT_SECRET_KEY still contains"):
         load_settings()
 
 

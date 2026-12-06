@@ -4,7 +4,7 @@
 
 ## Decision
 - Python 3.12 only (`requires-python = ">=3.12,<3.13"`), dependencies locked with `uv.lock`.
-- `src/huntagent/` layout; module names follow SPEC §7 (`core`, `data`, `analytics`, `agents`,
+- `src/humohunt/` layout; module names follow SPEC §7 (`core`, `data`, `analytics`, `agents`,
   `policy`, `audit`, `api`, `detection`, `purple`, `ingest`, `deobf`, `entity`, `storyline`).
   The `src/` prefix prevents tests from importing an uninstalled tree. Packages are added only
   when a phase implements them (no empty stubs).

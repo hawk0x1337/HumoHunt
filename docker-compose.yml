@@ -1,6 +1,8 @@
-# HuntAgent development / CI stack.
+# HumoHunt development / CI stack.
 # All ports bind to 127.0.0.1. Credentials come from .env (see .env.example); there are no defaults.
 #   docker compose up -d --wait   -> returns once every service is healthy (api /ready included)
+
+name: humohunt
 
 x-hardening: &hardening
   security_opt:
@@ -12,9 +14,9 @@ services:
     <<: *hardening
     image: clickhouse/clickhouse-server@sha256:1ffa82edee000a42c09313bd9f1293d94c570aee74babc1b3ca9983a35fa597b  # tag: 24.8
     environment:
-      CLICKHOUSE_DB: ${HUNTAGENT_CLICKHOUSE__DATABASE:-huntagent}
-      CLICKHOUSE_USER: ${HUNTAGENT_CLICKHOUSE__USER:-huntagent}
-      CLICKHOUSE_PASSWORD: ${HUNTAGENT_CLICKHOUSE__PASSWORD:?set HUNTAGENT_CLICKHOUSE__PASSWORD in .env}
+      CLICKHOUSE_DB: ${HUMOHUNT_CLICKHOUSE__DATABASE:-huntagent}
+      CLICKHOUSE_USER: ${HUMOHUNT_CLICKHOUSE__USER:-huntagent}
+      CLICKHOUSE_PASSWORD: ${HUMOHUNT_CLICKHOUSE__PASSWORD:?set HUMOHUNT_CLICKHOUSE__PASSWORD in .env}
       CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
     ulimits:
       nofile: { soft: 262144, hard: 262144 }
@@ -35,9 +37,9 @@ services:
     image: neo4j@sha256:c5fd91e41d44858ea678813fd53f8e60602e771a7656c502385247ffbcb0aec0  # tag: 5.26-community
     environment:
       # Community edition: the initial admin user name is fixed to "neo4j".
-      NEO4J_AUTH: neo4j/${HUNTAGENT_NEO4J__PASSWORD:?set HUNTAGENT_NEO4J__PASSWORD in .env}
+      NEO4J_AUTH: neo4j/${HUMOHUNT_NEO4J__PASSWORD:?set HUMOHUNT_NEO4J__PASSWORD in .env}
       # Not NEO4J_* on purpose: the image turns NEO4J_* variables into server settings.
-      HC_PASSWORD: ${HUNTAGENT_NEO4J__PASSWORD}
+      HC_PASSWORD: ${HUMOHUNT_NEO4J__PASSWORD}
       NEO4J_server_memory_heap_max__size: 1G
     volumes:
       - neo4j-data:/data
@@ -56,9 +58,9 @@ services:
     <<: *hardening
     image: postgres@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d  # tag: 16-alpine
     environment:
-      POSTGRES_DB: ${HUNTAGENT_POSTGRES__DATABASE:-huntagent}
-      POSTGRES_USER: ${HUNTAGENT_POSTGRES__USER:-huntagent}
-      POSTGRES_PASSWORD: ${HUNTAGENT_POSTGRES__PASSWORD:?set HUNTAGENT_POSTGRES__PASSWORD in .env}
+      POSTGRES_DB: ${HUMOHUNT_POSTGRES__DATABASE:-huntagent}
+      POSTGRES_USER: ${HUMOHUNT_POSTGRES__USER:-huntagent}
+      POSTGRES_PASSWORD: ${HUMOHUNT_POSTGRES__PASSWORD:?set HUMOHUNT_POSTGRES__PASSWORD in .env}
     volumes:
       - postgres-data:/var/lib/postgresql/data
     ports:
@@ -82,18 +84,18 @@ services:
   api:
     <<: *hardening
     build: .
-    image: huntagent/api:dev
+    image: humohunt/api:dev
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
     # Local CI points this at a throwaway env file so it never reads or touches the developer's .env.
-    env_file: ${HUNTAGENT_ENV_FILE:-.env}
+    env_file: ${HUMOHUNT_ENV_FILE:-.env}
     environment:
-      HUNTAGENT_NEO4J__USER: neo4j
-      HUNTAGENT_CLICKHOUSE__HOST: clickhouse
-      HUNTAGENT_NEO4J__URI: bolt://neo4j:7687
-      HUNTAGENT_POSTGRES__HOST: postgres
-      HUNTAGENT_OTEL_EXPORTER_ENDPOINT: http://otel-collector:4318
+      HUMOHUNT_NEO4J__USER: neo4j
+      HUMOHUNT_CLICKHOUSE__HOST: clickhouse
+      HUMOHUNT_NEO4J__URI: bolt://neo4j:7687
+      HUMOHUNT_POSTGRES__HOST: postgres
+      HUMOHUNT_OTEL_EXPORTER_ENDPOINT: http://otel-collector:4318
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:

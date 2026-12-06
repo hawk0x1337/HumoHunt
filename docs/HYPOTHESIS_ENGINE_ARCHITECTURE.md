@@ -1,0 +1,7 @@
+﻿# Hypothesis engine architecture
+
+`humohunt.hypothesis` consumes bounded, locally supplied Evidence v1 and analytical attachments. `grounding` validates evidence identity and temporal qualification, replays supported built-in detection and default behavior/sequence producers, and binds baseline and intelligence context. `templates` defines the finite proposition catalog. `requirements` builds Query v1 evidence requests, classifies gaps and computes investigation priority. `engine` owns candidate grouping, admission, lifecycle and replay.
+
+The trusted integration supplies a tenant and asset or boot binding that covers the input envelope. Device names and other untrusted observation metadata never establish identity. Evidence references are checked against the Evidence v1 derivation contract. That binding does not authenticate raw source data. Query result attachments convey coverage limitations only. They never create supporting evidence. Default correlation replay preserves the existing greedy sequence limitation.
+
+The engine is an optional offline consumer with no storage writes, workers, command path, network dependency, or external AI. Its state is ephemeral because durable requirements and investigation ownership are future phases. Replay equivalent ordered evidence, attachments, policy and explicit evaluation times into a fresh instance to reconstruct supported semantic outcomes. Restore intelligence snapshot availability and replay operator lifecycle decisions separately. [Lifecycle contract](HYPOTHESIS_LIFECYCLE_CONTRACT.md)

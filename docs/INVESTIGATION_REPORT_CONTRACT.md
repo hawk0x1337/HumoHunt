@@ -1,0 +1,5 @@
+# Investigation report v1
+
+The report's execution state and reason describe the invocation. The assessment remains unresolved. It preserves qualified observations, verified opposing context when observed, incomplete coverage and outstanding objectives. A graph observation can provide context under partial coverage. An empty result supports no benign classification. Freshness checks attest to the declared indexed read at its recorded source boundary. Causality, identity, intent, compromise and calibrated risk require separate qualified reasoning.
+
+Steps describe expected output, attempts, scanned and returned records, source boundaries, completion and reason. Aggregate query attempts and validated scans and returns accompany planned reservations. The caller receives runtime duration and time to first ledger evidence in a separate receipt. Report.export emits canonical JSON without timing or session cursors. The report cap has an explicit overflow receipt that keeps the lifecycle outcome and aggregate consumption while omitting step and evidence detail. An exported report belongs inside the same authenticated scope as the retained evidence.

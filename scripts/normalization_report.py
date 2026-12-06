@@ -21,7 +21,8 @@ from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 
-from huntagent.data.pipeline import NormalizationResult, normalize_windows_ndjson
+from humohunt.data.streaming import StateLimitError, StreamSummary, stream_windows_ndjson
+from humohunt.privacy import MASK, PrivacyMode, resolve_mode, sensitive_text
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT = ROOT / "tests" / "fixtures" / "otrf"
@@ -39,16 +40,18 @@ def _files(paths: list[Path]) -> list[Path]:
     return out
 
 
-def _row(name: str, r: NormalizationResult) -> dict[str, object]:
+def _row(name: str, r: StreamSummary) -> dict[str, object]:
+    records = r.read.lines - r.read.blank
+    mapped = sum(r.mapped_by_code.values())
     return {
         "dataset": name,
-        "records": r.records,
-        "unique_events": len(r.events),
-        "duplicates": r.duplicate_count,
-        "quarantined": len(r.quarantine),
-        "parse_rate": round(r.parse_rate, 4),
-        "ocsf_mapped": r.ocsf_mapped,
-        "ocsf_mapping_rate": round(r.ocsf_mapping_rate, 4),
+        "records": records,
+        "unique_events": r.events,
+        "duplicates": r.duplicates,
+        "quarantined": r.quarantine,
+        "parse_rate": round((r.events + r.duplicates) / records, 4) if records else 1.0,
+        "ocsf_mapped": mapped,
+        "ocsf_mapping_rate": round(mapped / r.events, 4) if r.events else 0.0,
     }
 
 
@@ -57,6 +60,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("paths", nargs="*", type=Path, default=[DEFAULT])
     parser.add_argument("--json", type=Path, help="also write the report as JSON")
     args = parser.parse_args(argv)
+    try:
+        mode = resolve_mode()
+    except ValueError:
+        parser.error("invalid privacy policy")
 
     files = _files(args.paths)
     if not files:
@@ -68,15 +75,21 @@ def main(argv: list[str] | None = None) -> int:
     totals = Counter[str]()
     for path in files:
         with path.open("rb") as f:
-            r = normalize_windows_ndjson(
-                f, source=path.name, tenant_id="report", ingest_time=FIXED_INGEST
+            r = stream_windows_ndjson(
+                f,
+                lambda _kind, _record: None,
+                source=path.name,
+                tenant_id="report",
+                ingest_time=FIXED_INGEST,
+                privacy_mode=mode,
             )
-        rows.append(_row(path.stem, r))
+        label = MASK if mode is PrivacyMode.STRICT or sensitive_text(path.stem) else path.stem
+        rows.append(_row(label, r))
         unmapped.update(r.unmapped_by_code)
         for key in ("records", "duplicates", "quarantined"):
             totals[key] += int(rows[-1][key])  # type: ignore[call-overload]  # ints from _row
-        totals["unique_events"] += len(r.events)
-        totals["ocsf_mapped"] += r.ocsf_mapped
+        totals["unique_events"] += r.events
+        totals["ocsf_mapped"] += sum(r.mapped_by_code.values())
 
     parsed = totals["unique_events"] + totals["duplicates"]
     total_row = {
@@ -121,4 +134,11 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except StateLimitError as exc:
+        print(str(exc), file=sys.stderr)
+        raise SystemExit(1) from None
+    except OSError as exc:
+        print(f"report_io_error ({type(exc).__name__})", file=sys.stderr)
+        raise SystemExit(1) from None

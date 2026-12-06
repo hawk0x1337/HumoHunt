@@ -20,8 +20,19 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def test_secret_generator_exclusive_create(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    script = _load_script("gen_env")
+    shutil.copy(ROOT / ".env.example", tmp_path / ".env.example")
+    target = tmp_path / ".env"
+    target.write_text("other writer", encoding="utf-8")
+    # Simulate a competing creator after the optimistic existence check.
+    monkeypatch.setattr(Path, "exists", lambda _: False)
+    assert script.main([], root=tmp_path) == 1
+    assert target.read_text(encoding="utf-8") == "other writer"
+
+
 def _load_script(name: str) -> ModuleType:
-    module_name = f"_huntagent_script_{name}"
+    module_name = f"_humohunt_script_{name}"
     spec = importlib.util.spec_from_file_location(module_name, ROOT / "scripts" / f"{name}.py")
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
@@ -63,8 +74,8 @@ def test_dev_compose_publishes_ports_on_loopback_only() -> None:
 
 def test_dev_compose_requires_every_secret() -> None:
     text = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
-    for var in ("HUNTAGENT_CLICKHOUSE__PASSWORD", "HUNTAGENT_NEO4J__PASSWORD",
-                "HUNTAGENT_POSTGRES__PASSWORD"):  # fmt: skip
+    for var in ("HUMOHUNT_CLICKHOUSE__PASSWORD", "HUMOHUNT_NEO4J__PASSWORD",
+                "HUMOHUNT_POSTGRES__PASSWORD"):  # fmt: skip
         assert re.search(r"\$\{" + var + r":\?", text), f"{var} must use ${{VAR:?}} (no default)"
 
 
@@ -83,7 +94,7 @@ def test_postgres_readiness_uses_tcp_not_socket() -> None:  # L5
 
 def test_neo4j_community_admin_user_is_fixed() -> None:  # L7
     assert _services()["neo4j"]["environment"]["NEO4J_AUTH"].startswith("neo4j/")
-    assert _services()["api"]["environment"]["HUNTAGENT_NEO4J__USER"] == "neo4j"
+    assert _services()["api"]["environment"]["HUMOHUNT_NEO4J__USER"] == "neo4j"
 
 
 def test_api_container_is_hardened() -> None:
@@ -101,7 +112,7 @@ def test_runtime_image_code_is_root_owned_and_runs_unprivileged() -> None:
     runtime = dockerfile.split(" AS runtime", 1)[1]
     assert "--chown" not in runtime
     assert re.search(r"^USER hunt$", runtime, re.M)
-    assert "HUNTAGENT_ENV=production" in runtime
+    assert "HUMOHUNT_ENV=production" in runtime
 
 
 # Local CI == workflow ----------------------------------------------------------------------------
