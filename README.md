@@ -1,5 +1,7 @@
 # HumoHunt — Autonomous Threat Hunting Engine
 
+[![CI](https://github.com/hawk0x1337/HumoHunt/actions/workflows/ci.yml/badge.svg)](https://github.com/hawk0x1337/HumoHunt/actions/workflows/ci.yml)
+
 Developed by Humo Security, **HumoHunt** is an autonomous, evidence-driven threat hunting engine built around a closed analytical loop:
 
 ```text
