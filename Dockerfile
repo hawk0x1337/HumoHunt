@@ -1,7 +1,7 @@
 # HumoHunt API image: dependencies resolved from uv.lock, non-root, no build tools at runtime.
 
 # tag: python:3.12-slim-bookworm
-FROM python@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 AS builder
+FROM python@sha256:df4a11766eb1fc814c2c6ee97f40f2b1344721187b8ba625cd4339577823c1c3 AS builder
 # Keep in sync with the uv version that wrote uv.lock (CI and developers).
 # tag: ghcr.io/astral-sh/uv:0.12.7
 COPY --from=ghcr.io/astral-sh/uv@sha256:95f2aa1fe59274951cfe9b0cbc7972e879ff1004bc8945d130a32eb0dbd85945 /uv /bin/uv
@@ -18,7 +18,7 @@ COPY src ./src
 RUN uv sync --frozen --no-dev --no-editable
 
 # tag: python:3.12-slim-bookworm
-FROM python@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 AS runtime
+FROM python@sha256:df4a11766eb1fc814c2c6ee97f40f2b1344721187b8ba625cd4339577823c1c3 AS runtime
 RUN groupadd --system --gid 10001 hunt \
  && useradd --system --uid 10001 --gid hunt --no-create-home --shell /usr/sbin/nologin hunt
 # Code stays root-owned: the runtime user cannot modify the application even without a read-only FS.
